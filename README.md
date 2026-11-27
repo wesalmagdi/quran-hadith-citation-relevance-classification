@@ -22,34 +22,6 @@ Then follow [Run order](#run-order) to download and prepare the data.
 
 Team Python version: **3.13** (record the actual package versions you test with).
 
-## Working on your part
-
-```powershell
-git switch main
-git pull --ff-only
-git switch -c feature/m<N>-<topic>   # e.g. feature/m2-cleaning
-# ... work, then:
-git add <your files>
-git commit -m "Describe the change"
-git push -u origin feature/m<N>-<topic>
-```
-
-Open a pull request into `main` and ask a teammate to review. Don't push unfinished work directly to `main`.
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `configs/experiment.json` | Seed, split, context window, feature settings |
-| `data/raw/` | Upstream files (ignored by Git) |
-| `data/processed/` | Prepared tables (ignored by Git) |
-| `data/splits/` | Fixed question-ID split manifests (committed) |
-| `src/` | Shared code: data preparation, cleaning, features, evaluation |
-| `notebooks/` | EDA + one notebook per model |
-| `research/` | Literature review |
-| `results/` | Run logs, comparison tables, figures |
-| `tests/` | Unit tests (`pytest`) |
-| `report/` | Final report |
 
 ## Run order
 
@@ -79,6 +51,37 @@ Expected output of step 3 (if any line says `DIFFERENT`, stop and tell Member 1)
   retained_rows      expected  4957  actual  4957  OK
 Split rows: {'train': 3996, 'val': 961, 'dev': 282}
 ```
+
+## Working on your part
+
+```powershell
+git switch main
+git pull --ff-only
+git switch -c feature/m<N>-<topic>   # e.g. feature/m2-cleaning
+# ... work, then:
+git add <your files>
+git commit -m "Describe the change"
+git push -u origin feature/m<N>-<topic>
+```
+
+Open a pull request into `main` and ask a teammate to review. Don't push unfinished work directly to `main`.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `configs/experiment.json` | Seed, split, context window, feature settings |
+| `data/raw/` | Upstream files (ignored by Git) |
+| `data/processed/` | Prepared tables (ignored by Git) |
+| `data/splits/` | Fixed question-ID split manifests (committed) |
+| `src/` | Shared code: data preparation, cleaning, features, evaluation |
+| `notebooks/` | EDA + one notebook per model |
+| `research/` | Literature review |
+| `results/` | Run logs, comparison tables, figures |
+| `tests/` | Unit tests (`pytest`) |
+| `report/` | Final report |
+
+
 
 ## Team
 
