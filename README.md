@@ -16,8 +16,9 @@ cd quran-hadith-citation-relevance-classification
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
-python src/download_data.py          # downloads the pinned Task 4 files into data/raw/
 ```
+
+Then follow [Run order](#run-order) to download and prepare the data.
 
 Team Python version: **3.13** (record the actual package versions you test with).
 
@@ -52,7 +53,32 @@ Open a pull request into `main` and ask a teammate to review. Don't push unfinis
 
 ## Run order
 
-_To be filled in as components are merged._
+Run these from the repository root, with the virtual environment activated. Steps 1–3 are needed once per clone (rerun if the config or code changes).
+
+```powershell
+# 1. Download the pinned Task 4 files into data/raw/ (about 24 MB, not committed)
+python src/download_data.py
+
+# 2. Check your files match the team's pinned version (every file should say OK)
+python src/download_data.py --verify
+
+# 3. Join, audit, extract context and apply the fixed split -> data/processed/prepared.tsv
+python src/prepare_data.py
+
+# 4. Run the tests (all should pass)
+python -m pytest
+```
+
+Expected output of step 3 (if any line says `DIFFERENT`, stop and tell Member 1):
+
+```text
+  train_rows         expected  6231  actual  6231  OK
+  dev_rows           expected   282  actual   282  OK
+  shared_questions   expected   109  actual   109  OK
+  excluded_rows      expected  1274  actual  1274  OK
+  retained_rows      expected  4957  actual  4957  OK
+Split rows: {'train': 3996, 'val': 961, 'dev': 282}
+```
 
 ## Team
 
