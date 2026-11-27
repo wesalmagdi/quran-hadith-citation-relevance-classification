@@ -1,0 +1,30 @@
+{
+  "seed": 7,
+  "method": "GroupShuffleSplit(groups=question_id) on the retained training pool",
+  "validation_size": 0.2,
+  "shared_train_dev_questions": 109,
+  "excluded_train_rows": 1274,
+  "retained_pool_rows": 4957,
+  "partitions": {
+    "train": {
+      "rows": 3996,
+      "questions": 309,
+      "label_counts": {
+        "0": 660,
+        "1": 3336
+      }
+    },
+    "val": {
+      "rows": 961,
+      "questions": 78,
+      "label_counts": {
+        "0": 149,
+        "1": 812
+      }
+    },
+    "dev": {
+      "rows": 282,
+      "questions": 111
+    }
+  }
+}
