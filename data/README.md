@@ -1,10 +1,10 @@
 # Data
 
-- `raw/`: original upstream files from [Watheq9/IslamicEval2026](https://github.com/Watheq9/IslamicEval2026) at a pinned commit (recorded in `configs/experiment.json`). Not committed (CC BY-NC 4.0).
+- `raw/`: original upstream files from [Watheq9/IslamicEval2026](https://github.com/Watheq9/IslamicEval2026) at the commit pinned in `configs/experiment.json` (hashes in `raw/manifest.json`). Not committed (CC BY-NC 4.0). Get them with `python src/download_data.py`.
 - `processed/`: prepared one-row-per-citation tables, generated locally. Not committed.
 - `splits/`: fixed question-ID lists for train / validation / dev (seed 7, grouped 80/20). Committed so every member uses identical splits.
 
-Task 4 files used (put them in `raw/` with these names):
+Task 4 files used (saved in `raw/` under their file names):
 
 | Upstream path | Use |
 |---|---|
