@@ -1,0 +1,36 @@
+{
+  "seed": 7,
+  "data": {
+    "upstream_repo": "Watheq9/IslamicEval2026",
+    "upstream_commit": null,
+    "files": {
+      "train_jsonl": "train_set/train.jsonl",
+      "train_tsv": "train_set/train_task_4.tsv",
+      "dev_jsonl": "dev_set/dev.jsonl",
+      "dev_tsv": "dev_set/dev_task_4.tsv",
+      "scorer": "Scoring_scripts/task4_scoring.py"
+    },
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed",
+    "splits_dir": "data/splits"
+  },
+  "split": {
+    "method": "GroupShuffleSplit",
+    "group_column": "question_id",
+    "validation_size": 0.2,
+    "exclude_train_questions_in_dev": true
+  },
+  "context": {
+    "window_chars_before": 300,
+    "window_chars_after": 300,
+    "exclude_target_span": true,
+    "extract_before_cleaning": true
+  },
+  "features": {
+    "word_max_features": 4000,
+    "word_ngram_range": [1, 2],
+    "char_ngram_range": [3, 5],
+    "context_max_features": 4000,
+    "versions": ["A", "B", "C"]
+  }
+}
