@@ -2,14 +2,16 @@
 
 Run from the repository root:
 
-    python src/prepare_data.py
+    python src/prepare_data.py                    # verifies the split against data/splits/
+    python src/prepare_data.py --rewrite-splits   # deliberately overwrite the committed split
 
 Outputs:
     data/processed/prepared.tsv          one row per Task 4 citation (all three partitions)
     data/processed/val_reference.tsv     gold TSV for the internal validation set (official scorer format)
-    data/splits/*_question_ids.txt       fixed question IDs per partition
+    data/splits/*_question_ids.txt       fixed question IDs per partition (committed; only written if
+                                         missing, otherwise verified and left untouched)
     data/splits/split_manifest.json      split settings and counts
-    results/data_audit.json              audit numbers
+    results/data_audit.json              audit numbers (reserved dev label distribution withheld)
 
 Other members load the prepared data with:
 
@@ -20,6 +22,7 @@ Other members load the prepared data with:
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import unicodedata
@@ -71,35 +74,54 @@ def map_label(value: str) -> int:
     raise ValueError(f"Unsupported relevance_label {value!r}")
 
 
-def audit_tsv(df: pd.DataFrame, name: str) -> dict:
-    """Check schema, missing values, duplicate keys, labels and span types of one Task 4 TSV."""
+def audit_tsv(df: pd.DataFrame, name: str, reserved: bool = False) -> dict:
+    """Check schema, missing values, duplicate keys, labels and span types of one Task 4 TSV.
+
+    Raises ValueError on: wrong columns, blank identifiers, blank citation text, blank or
+    unexpected span types, unsupported labels, or duplicate keys.
+
+    `reserved=True` (the dev set) still validates the labels but leaves their distribution
+    out of the returned audit, so reserved labels are never published.
+    """
     if list(df.columns) != TSV_COLUMNS:
         raise ValueError(f"{name}: columns {list(df.columns)} != expected {TSV_COLUMNS}")
 
-    empty = {c: int((df[c].str.strip() == "").sum()) for c in df.columns}
-    duplicates = int(df.duplicated(KEY).sum())
-    labels = df["relevance_label"].value_counts().sort_index().to_dict()
-    unsupported = sorted(set(labels) - {"0", "1", "2", "0.0", "1.0", "2.0"})
-    span_types = df["span_type"].value_counts().to_dict()
-
-    if duplicates:
-        raise ValueError(f"{name}: {duplicates} duplicate keys {KEY}")
-    if unsupported:
-        raise ValueError(f"{name}: unsupported labels {unsupported}")
+    empty = {c: int((df[c].fillna("").astype(str).str.strip() == "").sum()) for c in df.columns}
     if any(empty[c] for c in KEY):
         raise ValueError(f"{name}: blank identifiers {empty}")
+    if empty["span_text"]:
+        raise ValueError(f"{name}: {empty['span_text']} rows with blank span_text (citation)")
+    if empty["span_type"]:
+        raise ValueError(f"{name}: {empty['span_type']} rows with blank span_type")
 
-    return {
+    span_types = df["span_type"].value_counts().to_dict()
+    unexpected_types = sorted(set(span_types) - SPAN_TYPES)
+    if unexpected_types:
+        raise ValueError(f"{name}: unexpected span types {unexpected_types}; expected {sorted(SPAN_TYPES)}")
+
+    labels = df["relevance_label"].value_counts().sort_index().to_dict()
+    unsupported = sorted(set(labels) - {"0", "1", "2", "0.0", "1.0", "2.0"})
+    if unsupported:
+        raise ValueError(f"{name}: unsupported labels {unsupported}")
+
+    duplicates = int(df.duplicated(KEY).sum())
+    if duplicates:
+        raise ValueError(f"{name}: {duplicates} duplicate keys {KEY}")
+
+    result = {
         "rows": len(df),
         "questions": int(df["question_id"].nunique()),
         "responses": int(df["Response_ID"].nunique()),
         "empty_values": empty,
         "duplicate_keys": duplicates,
-        "raw_label_counts": {str(k): int(v) for k, v in labels.items()},
-        "legacy_label_2_count": int(df["relevance_label"].isin(["2", "2.0"]).sum()),
         "span_type_counts": {str(k): int(v) for k, v in span_types.items()},
-        "unexpected_span_types": sorted(set(span_types) - SPAN_TYPES),
     }
+    if reserved:
+        result["labels"] = "validated (0/1/2 only); distribution withheld for the reserved set"
+    else:
+        result["raw_label_counts"] = {str(k): int(v) for k, v in labels.items()}
+        result["legacy_label_2_count"] = int(df["relevance_label"].isin(["2", "2.0"]).sum())
+    return result
 
 
 def normalize_question(text: str) -> str:
@@ -151,6 +173,13 @@ def join_and_extract(gold: pd.DataFrame, responses: pd.DataFrame, before: int, a
     if unmatched:
         raise ValueError(f"{unmatched} TSV rows have no matching JSONL response")
 
+    blank_questions = int((merged["question"].fillna("").astype(str).str.strip() == "").sum())
+    if blank_questions:
+        raise ValueError(f"{blank_questions} citations have a missing or blank question")
+    if (merged["span_text"].fillna("").astype(str).str.strip() == "").any():
+        raise ValueError("citations with missing or blank span_text")
+    # Empty surrounding context is allowed (a citation can start or end its answer).
+
     starts, ends, ctx_before, ctx_after, issues = [], [], [], [], []
     for row in merged.itertuples(index=False):
         try:
@@ -179,6 +208,7 @@ def join_and_extract(gold: pd.DataFrame, responses: pd.DataFrame, before: int, a
     answer_text = [ans[s:e] for ans, s, e in zip(merged["generated_answer"], starts, ends)]
     stats = {
         "unmatched_rows": unmatched,
+        "blank_questions": blank_questions,
         "annotation_offset_issues": len(issues),
         "span_text_differs_from_answer": int(sum(t != a for t, a in zip(merged["span_text"], answer_text))),
         "empty_context_before": int((merged["context_before"] == "").sum()),
@@ -238,12 +268,84 @@ def make_splits(train_df: pd.DataFrame, dev_df: pd.DataFrame, seed: int, val_siz
     return combined, info, ids
 
 
+# --------------------------------------------------------------------------- split protection
+
+SPLIT_NAMES = ("train", "val", "dev")
+MANIFEST_NAME = "split_manifest.json"
+
+
+def build_manifest(seed: int, val_size: float, split_info: dict) -> dict:
+    return {
+        "seed": seed,
+        "method": "GroupShuffleSplit(groups=question_id) on the retained training pool",
+        "validation_size": val_size,
+        **split_info,
+    }
+
+
+def read_split_ids(splits_dir: Path) -> dict | None:
+    """Return the committed question IDs per split, or None if no split files exist yet.
+
+    Raises ValueError if only some of the split files exist.
+    """
+    paths = {s: splits_dir / f"{s}_question_ids.txt" for s in SPLIT_NAMES}
+    present = [s for s, p in paths.items() if p.exists()]
+    if not present:
+        return None
+    if len(present) != len(SPLIT_NAMES):
+        raise ValueError(f"incomplete split files in {splits_dir}: found {present}, expected {list(SPLIT_NAMES)}")
+    return {s: set(p.read_text(encoding="utf-8").split()) for s, p in paths.items()}
+
+
+def check_or_write_splits(ids: dict, manifest: dict, splits_dir: Path, rewrite: bool = False) -> str:
+    """Protect the committed split manifests.
+
+    - No split files yet: write them and return "created".
+    - Split files exist and match the regenerated split: leave them untouched, return "verified".
+    - Split files exist and differ: raise ValueError (nothing is overwritten), unless
+      `rewrite=True` was passed deliberately, in which case overwrite and return "rewritten".
+    """
+    splits_dir.mkdir(parents=True, exist_ok=True)
+    existing = read_split_ids(splits_dir)
+    manifest_path = splits_dir / MANIFEST_NAME
+
+    if existing is not None and not rewrite:
+        differences = {
+            s: {"only_committed": len(existing[s] - ids[s]), "only_regenerated": len(ids[s] - existing[s])}
+            for s in SPLIT_NAMES
+            if existing[s] != ids[s]
+        }
+        if differences:
+            raise ValueError(
+                f"Regenerated split differs from the committed split in {splits_dir}: {differences}. "
+                "Check the data version, seed and code. To change the split on purpose, rerun with "
+                "--rewrite-splits and tell the team."
+            )
+        if manifest_path.exists():
+            with open(manifest_path, encoding="utf-8") as f:
+                committed = json.load(f)
+            for field in ("seed", "validation_size"):
+                if committed.get(field) != manifest[field]:
+                    raise ValueError(
+                        f"{MANIFEST_NAME} has {field}={committed.get(field)!r} but the config gives {manifest[field]!r}"
+                    )
+            return "verified"
+
+    for split in SPLIT_NAMES:
+        (splits_dir / f"{split}_question_ids.txt").write_text("\n".join(sorted(ids[split])) + "\n", encoding="utf-8")
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+        f.write("\n")
+    if existing is None:
+        return "created"
+    return "rewritten" if rewrite else "verified"
+
+
 # --------------------------------------------------------------------------- saving + loading
 
 
-def save_outputs(combined: pd.DataFrame, ids: dict, split_info: dict, audit: dict, seed: int, val_size: float) -> None:
+def save_outputs(combined: pd.DataFrame, audit: dict) -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    SPLITS_DIR.mkdir(parents=True, exist_ok=True)
     AUDIT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     combined.to_csv(PREPARED_PATH, sep="\t", index=False, encoding="utf-8")
@@ -251,19 +353,6 @@ def save_outputs(combined: pd.DataFrame, ids: dict, split_info: dict, audit: dic
     # Gold TSV for the internal validation set, in the official scorer's exact column order.
     val = combined[combined["split"] == "val"]
     val[TSV_COLUMNS].to_csv(PROCESSED_DIR / "val_reference.tsv", sep="\t", index=False, encoding="utf-8")
-
-    for split, qids in ids.items():
-        (SPLITS_DIR / f"{split}_question_ids.txt").write_text("\n".join(sorted(qids)) + "\n", encoding="utf-8")
-
-    manifest = {
-        "seed": seed,
-        "method": "GroupShuffleSplit(groups=question_id) on the retained training pool",
-        "validation_size": val_size,
-        **split_info,
-    }
-    with open(SPLITS_DIR / "split_manifest.json", "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
-        f.write("\n")
 
     with open(AUDIT_PATH, "w", encoding="utf-8") as f:
         json.dump(audit, f, indent=2, ensure_ascii=False)
@@ -286,6 +375,14 @@ def load_prepared(split: str | None = None) -> pd.DataFrame:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Prepare the Task 4 data (join, audit, context, splits).")
+    parser.add_argument(
+        "--rewrite-splits",
+        action="store_true",
+        help="Deliberately overwrite the committed split files in data/splits/ (tell the team if you do this).",
+    )
+    args = parser.parse_args()
+
     config = load_config()
     seed = config["seed"]
     val_size = config["split"]["validation_size"]
@@ -296,7 +393,10 @@ def main() -> None:
 
     audit = {
         "upstream_commit": config["data"].get("upstream_commit"),
-        "tsv": {"train": audit_tsv(gold_train, "train_task_4.tsv"), "dev": audit_tsv(gold_dev, "dev_task_4.tsv")},
+        "tsv": {
+            "train": audit_tsv(gold_train, "train_task_4.tsv"),
+            "dev": audit_tsv(gold_dev, "dev_task_4.tsv", reserved=True),
+        },
         "jsonl": {"train_responses": len(train_jsonl), "dev_responses": len(dev_jsonl)},
     }
 
@@ -326,7 +426,9 @@ def main() -> None:
     }
     audit["expected_vs_actual"] = {k: {"expected": expected[k], "actual": actual[k], "ok": expected[k] == actual[k]} for k in expected}
 
-    save_outputs(combined, ids, split_info, audit, seed, val_size)
+    # Check the split against the committed manifests BEFORE writing any output.
+    split_status = check_or_write_splits(ids, build_manifest(seed, val_size, split_info), SPLITS_DIR, args.rewrite_splits)
+    save_outputs(combined, audit)
 
     print("Audit vs plan:")
     for k, v in audit["expected_vs_actual"].items():
@@ -334,7 +436,8 @@ def main() -> None:
     print("Split rows:", {s: p["rows"] for s, p in split_info["partitions"].items()})
     print("Split questions:", {s: p["questions"] for s, p in split_info["partitions"].items()})
     print(f"span_text differs from answer (corrected citations): train {audit['join_train']['span_text_differs_from_answer']}, dev {audit['join_dev']['span_text_differs_from_answer']}")
-    print(f"Wrote {PREPARED_PATH.relative_to(ROOT)}, data/splits/, {AUDIT_PATH.relative_to(ROOT)}")
+    print(f"Split files in data/splits/: {split_status}")
+    print(f"Wrote {PREPARED_PATH.relative_to(ROOT)}, {AUDIT_PATH.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

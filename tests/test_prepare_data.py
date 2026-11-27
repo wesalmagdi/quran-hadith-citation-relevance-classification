@@ -55,11 +55,113 @@ def test_find_span_offsets_fails_loudly():
         pdp.find_span_offsets(ANNOTATIONS, "1", "matn")  # wrong type
 
 
+GOOD_ROW = {"question_id": "Q1", "Response_ID": "R1", "Annotation_ID": "1", "span_type": "Ayah", "span_text": "x", "relevance_label": "1"}
+
+
+def tsv(*rows):
+    return pd.DataFrame(list(rows), columns=pdp.TSV_COLUMNS)
+
+
+def test_audit_tsv_accepts_valid_rows():
+    result = pdp.audit_tsv(tsv(GOOD_ROW, {**GOOD_ROW, "Annotation_ID": "2", "span_type": "matn", "relevance_label": "0"}), "ok")
+    assert result["rows"] == 2
+    assert result["raw_label_counts"] == {"0": 1, "1": 1}
+
+
 def test_audit_tsv_rejects_duplicate_keys():
-    row = {"question_id": "Q1", "Response_ID": "R1", "Annotation_ID": "1", "span_type": "Ayah", "span_text": "x", "relevance_label": "1"}
-    df = pd.DataFrame([row, row])
-    with pytest.raises(ValueError):
-        pdp.audit_tsv(df, "dup")
+    with pytest.raises(ValueError, match="duplicate"):
+        pdp.audit_tsv(tsv(GOOD_ROW, GOOD_ROW), "dup")
+
+
+@pytest.mark.parametrize("text", ["", "   "])
+def test_audit_tsv_rejects_blank_citation(text):
+    with pytest.raises(ValueError, match="span_text"):
+        pdp.audit_tsv(tsv({**GOOD_ROW, "span_text": text}), "blank citation")
+
+
+@pytest.mark.parametrize("span_type", ["isnad", "claimed_source", "ayah", ""])
+def test_audit_tsv_rejects_unexpected_or_blank_span_type(span_type):
+    with pytest.raises(ValueError, match="span_type|span types"):
+        pdp.audit_tsv(tsv({**GOOD_ROW, "span_type": span_type}), "bad type")
+
+
+def test_audit_tsv_reserved_withholds_label_distribution():
+    result = pdp.audit_tsv(tsv(GOOD_ROW, {**GOOD_ROW, "Annotation_ID": "2", "relevance_label": "0"}), "dev", reserved=True)
+    assert "raw_label_counts" not in result
+    assert "legacy_label_2_count" not in result
+    with pytest.raises(ValueError):  # labels are still validated on the reserved set
+        pdp.audit_tsv(tsv({**GOOD_ROW, "relevance_label": "5"}), "dev", reserved=True)
+
+
+def responses(question="ما حكم الصلاة؟", answer="0123456789ABCDEFGHIJ"):
+    return pd.DataFrame([{
+        "id": "R1", "question_id": "Q1", "question": question, "generated_answer": answer,
+        "annotations": [{"annotation_id": 1, "segments": [{"type": "Ayah", "span_start": 5, "span_end": 10}]}],
+    }])
+
+
+def test_join_accepts_valid_row_and_empty_context():
+    joined, stats = pdp.join_and_extract(tsv(GOOD_ROW), responses(answer="ABCDEFGHIJ"), before=300, after=300)
+    assert stats["blank_questions"] == 0
+    assert joined.loc[0, "context_before"] == "ABCDE"
+    assert joined.loc[0, "context_after"] == ""  # empty surrounding context is allowed
+
+
+@pytest.mark.parametrize("question", ["", "   ", None])
+def test_join_rejects_missing_or_blank_question(question):
+    with pytest.raises(ValueError, match="question"):
+        pdp.join_and_extract(tsv(GOOD_ROW), responses(question=question), before=300, after=300)
+
+
+def test_join_rejects_unmatched_response():
+    with pytest.raises(ValueError, match="no matching"):
+        pdp.join_and_extract(tsv({**GOOD_ROW, "Response_ID": "R404"}), responses(), before=300, after=300)
+
+
+# --------------------------------------------------------------------------- split protection
+
+IDS = {"train": {"Q1", "Q2"}, "val": {"Q3"}, "dev": {"Q4"}}
+MANIFEST = {"seed": 7, "validation_size": 0.2}
+
+
+def test_splits_created_when_missing(tmp_path):
+    assert pdp.check_or_write_splits(IDS, MANIFEST, tmp_path) == "created"
+    assert pdp.read_split_ids(tmp_path) == IDS
+    assert (tmp_path / pdp.MANIFEST_NAME).exists()
+
+
+def test_splits_verified_and_untouched_when_identical(tmp_path):
+    pdp.check_or_write_splits(IDS, MANIFEST, tmp_path)
+    before = {p.name: p.stat().st_mtime_ns for p in tmp_path.iterdir()}
+    assert pdp.check_or_write_splits(IDS, MANIFEST, tmp_path) == "verified"
+    assert {p.name: p.stat().st_mtime_ns for p in tmp_path.iterdir()} == before
+
+
+def test_splits_mismatch_raises_and_does_not_overwrite(tmp_path):
+    pdp.check_or_write_splits(IDS, MANIFEST, tmp_path)
+    changed = {"train": {"Q1"}, "val": {"Q2", "Q3"}, "dev": {"Q4"}}
+    with pytest.raises(ValueError, match="differs"):
+        pdp.check_or_write_splits(changed, MANIFEST, tmp_path)
+    assert pdp.read_split_ids(tmp_path) == IDS  # committed split left intact
+
+
+def test_splits_manifest_setting_change_raises(tmp_path):
+    pdp.check_or_write_splits(IDS, MANIFEST, tmp_path)
+    with pytest.raises(ValueError, match="seed"):
+        pdp.check_or_write_splits(IDS, {"seed": 8, "validation_size": 0.2}, tmp_path)
+
+
+def test_splits_rewrite_flag_overwrites_on_purpose(tmp_path):
+    pdp.check_or_write_splits(IDS, MANIFEST, tmp_path)
+    changed = {"train": {"Q1"}, "val": {"Q2", "Q3"}, "dev": {"Q4"}}
+    assert pdp.check_or_write_splits(changed, MANIFEST, tmp_path, rewrite=True) == "rewritten"
+    assert pdp.read_split_ids(tmp_path) == changed
+
+
+def test_incomplete_split_files_raise(tmp_path):
+    (tmp_path / "train_question_ids.txt").write_text("Q1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="incomplete"):
+        pdp.read_split_ids(tmp_path)
 
 
 def test_make_splits_is_disjoint_and_deterministic():
@@ -114,6 +216,16 @@ def test_prepared_splits_disjoint_by_question():
     assert not (ids["val"] & ids["dev"])
     for s in ["train", "val"]:
         assert df.loc[df["split"] == s, "label"].nunique() == 2
+
+
+def test_committed_audit_withholds_dev_labels():
+    if not pdp.AUDIT_PATH.exists():
+        pytest.skip("run python src/prepare_data.py first")
+    import json
+    audit = json.loads(pdp.AUDIT_PATH.read_text(encoding="utf-8"))
+    dev_parts = [audit["tsv"]["dev"], audit["join_dev"], audit["splits"]["partitions"]["dev"]]
+    for part in dev_parts:
+        assert not any("label" in key and key != "labels" for key in part), part.keys()
 
 
 @needs_prepared

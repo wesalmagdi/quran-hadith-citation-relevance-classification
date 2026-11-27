@@ -14,16 +14,15 @@
         "relevance_label": 0
       },
       "duplicate_keys": 0,
-      "raw_label_counts": {
-        "0": 977,
-        "1": 5254
-      },
-      "legacy_label_2_count": 0,
       "span_type_counts": {
         "Ayah": 3529,
         "matn": 2702
       },
-      "unexpected_span_types": []
+      "raw_label_counts": {
+        "0": 977,
+        "1": 5254
+      },
+      "legacy_label_2_count": 0
     },
     "dev": {
       "rows": 282,
@@ -38,16 +37,11 @@
         "relevance_label": 0
       },
       "duplicate_keys": 0,
-      "raw_label_counts": {
-        "0": 131,
-        "1": 151
-      },
-      "legacy_label_2_count": 0,
       "span_type_counts": {
         "Ayah": 158,
         "matn": 124
       },
-      "unexpected_span_types": []
+      "labels": "validated (0/1/2 only); distribution withheld for the reserved set"
     }
   },
   "jsonl": {
@@ -56,6 +50,7 @@
   },
   "join_train": {
     "unmatched_rows": 0,
+    "blank_questions": 0,
     "annotation_offset_issues": 0,
     "span_text_differs_from_answer": 769,
     "empty_context_before": 2,
@@ -67,6 +62,7 @@
   },
   "join_dev": {
     "unmatched_rows": 0,
+    "blank_questions": 0,
     "annotation_offset_issues": 0,
     "span_text_differs_from_answer": 85,
     "empty_context_before": 0,
