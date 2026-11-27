@@ -16,6 +16,7 @@ cd quran-hadith-citation-relevance-classification
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
+python src/download_data.py          # downloads the pinned Task 4 files into data/raw/
 ```
 
 Team Python version: **3.13** (record the actual package versions you test with).

@@ -2,7 +2,7 @@
   "seed": 7,
   "data": {
     "upstream_repo": "Watheq9/IslamicEval2026",
-    "upstream_commit": null,
+    "upstream_commit": "d2db5e28253e3cd6da4495c9cd96edda2e6f7c50",
     "files": {
       "train_jsonl": "train_set/train.jsonl",
       "train_tsv": "train_set/train_task_4.tsv",
@@ -28,9 +28,19 @@
   },
   "features": {
     "word_max_features": 4000,
-    "word_ngram_range": [1, 2],
-    "char_ngram_range": [3, 5],
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_ngram_range": [
+      3,
+      5
+    ],
     "context_max_features": 4000,
-    "versions": ["A", "B", "C"]
+    "versions": [
+      "A",
+      "B",
+      "C"
+    ]
   }
 }
