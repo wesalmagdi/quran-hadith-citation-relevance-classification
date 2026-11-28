@@ -54,6 +54,36 @@ Split rows: {'train': 3996, 'val': 961, 'dev': 282}
 
 ## Working on your part
 
+After preparing the dataset, open [the Linear SVM notebook](notebooks/04_linear_svm.ipynb)
+to run Member 4's A/B/C comparison and validation tuning. It writes the
+run table to `results/linear_svm_validation.csv` and scorer outputs under
+`results/predictions/linear_svm/`. Keep the final development cell disabled
+until the team freezes all model configurations.
+
+To use the shared features in another model, run this from the repository root.
+
+```python
+from src.features import FeatureBuilder
+from src.prepare_data import load_config, load_prepared
+from src.preprocessing import preprocess_dataframe
+
+settings = load_config()["features"].copy()
+settings.pop("versions")
+train = preprocess_dataframe(load_prepared("train"))
+val = preprocess_dataframe(load_prepared("val"))
+builder = FeatureBuilder(**settings).fit(train)
+train_x = builder.transform(train, "B")
+val_x = builder.transform(val, "B")
+names = builder.get_feature_names_out("B")
+```
+
+A concatenates the question and citation word TF-IDF vectors fitted with a
+shared vocabulary. B adds absolute difference, product, word and character
+cosine, unique-token overlap, Jaccard similarity, directional coverage, token
+and character lengths, and citation type. Overlap count and lengths are scaled
+by their training maxima. C adds a separate context TF-IDF vector. All versions
+return non-negative CSR matrices and preserve input row order.
+
 ```powershell
 git switch main
 git pull --ff-only
