@@ -1,0 +1,129 @@
+{
+  "upstream_commit": "d2db5e28253e3cd6da4495c9cd96edda2e6f7c50",
+  "tsv": {
+    "train": {
+      "rows": 6231,
+      "questions": 496,
+      "responses": 1652,
+      "empty_values": {
+        "question_id": 0,
+        "Response_ID": 0,
+        "Annotation_ID": 0,
+        "span_type": 0,
+        "span_text": 0,
+        "relevance_label": 0
+      },
+      "duplicate_keys": 0,
+      "span_type_counts": {
+        "Ayah": 3529,
+        "matn": 2702
+      },
+      "raw_label_counts": {
+        "0": 977,
+        "1": 5254
+      },
+      "legacy_label_2_count": 0
+    },
+    "dev": {
+      "rows": 282,
+      "questions": 111,
+      "responses": 122,
+      "empty_values": {
+        "question_id": 0,
+        "Response_ID": 0,
+        "Annotation_ID": 0,
+        "span_type": 0,
+        "span_text": 0,
+        "relevance_label": 0
+      },
+      "duplicate_keys": 0,
+      "span_type_counts": {
+        "Ayah": 158,
+        "matn": 124
+      },
+      "labels": "validated (0/1/2 only); distribution withheld for the reserved set"
+    }
+  },
+  "jsonl": {
+    "train_responses": 4706,
+    "dev_responses": 484
+  },
+  "join_train": {
+    "unmatched_rows": 0,
+    "blank_questions": 0,
+    "annotation_offset_issues": 0,
+    "span_text_differs_from_answer": 769,
+    "empty_context_before": 2,
+    "empty_context_after": 0,
+    "label_counts": {
+      "0": 977,
+      "1": 5254
+    }
+  },
+  "join_dev": {
+    "unmatched_rows": 0,
+    "blank_questions": 0,
+    "annotation_offset_issues": 0,
+    "span_text_differs_from_answer": 85,
+    "empty_context_before": 0,
+    "empty_context_after": 0
+  },
+  "question_text_overlap": {
+    "identical_text_in_train_and_dev": 109,
+    "identical_text_different_ids": 0
+  },
+  "splits": {
+    "shared_train_dev_questions": 109,
+    "excluded_train_rows": 1274,
+    "retained_pool_rows": 4957,
+    "partitions": {
+      "train": {
+        "rows": 3996,
+        "questions": 309,
+        "label_counts": {
+          "0": 660,
+          "1": 3336
+        }
+      },
+      "val": {
+        "rows": 961,
+        "questions": 78,
+        "label_counts": {
+          "0": 149,
+          "1": 812
+        }
+      },
+      "dev": {
+        "rows": 282,
+        "questions": 111
+      }
+    }
+  },
+  "expected_vs_actual": {
+    "train_rows": {
+      "expected": 6231,
+      "actual": 6231,
+      "ok": true
+    },
+    "dev_rows": {
+      "expected": 282,
+      "actual": 282,
+      "ok": true
+    },
+    "shared_questions": {
+      "expected": 109,
+      "actual": 109,
+      "ok": true
+    },
+    "excluded_rows": {
+      "expected": 1274,
+      "actual": 1274,
+      "ok": true
+    },
+    "retained_rows": {
+      "expected": 4957,
+      "actual": 4957,
+      "ok": true
+    }
+  }
+}
