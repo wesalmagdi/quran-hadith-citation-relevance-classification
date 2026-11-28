@@ -1,4 +1,8 @@
-"""Run the always-relevant validation baseline: python -m src.baseline."""
+
+    
+  
+"""Run the validation baseline by default; use --final-dev after freezing settings."""
+import argparse
 from time import perf_counter
 
 import numpy as np
@@ -65,5 +69,64 @@ def run_baseline(*, root=ROOT):
     return result
 
 
+def run_final_baseline(*, root=ROOT):
+    """Evaluate the frozen always-relevant baseline on reserved development."""
+    train = load_prepared("train")
+    val = load_prepared("val")
+    pool = pd.concat([train, val], ignore_index=True)
+    dev = load_prepared("dev")
+    if (len(train), len(val), len(dev)) != (3996, 961, 282):
+        raise ValueError("Unexpected shared split sizes; check prepared data")
+    if not set(train.question_id).isdisjoint(val.question_id):
+        raise ValueError("Training and validation questions overlap")
+    if not set(pool.question_id).isdisjoint(dev.question_id):
+        raise ValueError("Training pool and reserved development questions overlap")
+
+    config = load_config()
+    seed = config["seed"]
+    run_id = "majority_baseline_final_dev"
+    start = perf_counter()
+    predictions = majority_predictions(pool["label"], len(dev))
+    predict_seconds = perf_counter() - start
+    metrics = evaluate(
+        rows=dev,
+        predictions=predictions,
+        reference=root / config["data"]["raw_dir"] / "dev_task_4.tsv",
+        run_id=run_id,
+        output_dir=root / "results/predictions",
+    )
+    result = {
+        "run_id": run_id, "model": "Majority baseline", "stage": "final",
+        "selected_run_id": "majority_baseline_val", "split": "dev",
+        "feature_version": "none", "C": None, "class_weight": "none",
+        "seed": seed, "split_id": f"grouped-seed-{seed}", "n_features": 0,
+        "train_rows": len(pool), "dev_rows": len(dev),
+        "feature_fit_seconds": 0.0, "transform_seconds": 0.0,
+        "fit_seconds": 0.0, "predict_seconds": predict_seconds,
+        **metrics,
+    }
+    path = root / "results/baseline_final.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([result]).to_csv(path, index=False)
+    print("Training pool label counts:", pool["label"].value_counts().to_dict())
+    print(f"Accuracy: {metrics['accuracy']:.6f}")
+    print(f"Macro-F1: {metrics['macro_f1']:.6f}")
+    print(f"Official question F1: {metrics['official_question_f1']:.6f}")
+    print(f"Saved: {path}")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--final-dev", action="store_true",
+                        help="Evaluate reserved development only after freezing model settings")
+    args = parser.parse_args()
+    if args.final_dev:
+        run_final_baseline()
+    else:
+        run_baseline()
+
+
 if __name__ == "__main__":
-    run_baseline()
+    main()
+
