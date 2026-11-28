@@ -5,6 +5,7 @@ from scipy import sparse
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import MaxAbsScaler
 from sklearn.utils.validation import check_is_fitted
+from sklearn.base import BaseEstimator
 
 from src.preprocessing import tokenize_arabic
 from src.similarity import CharacterSimilarity
@@ -34,7 +35,7 @@ def _pair_statistics(question, citation):
     )
 
 
-class FeatureBuilder:
+class FeatureBuilder(BaseEstimator):
     """Fit on preprocessed training rows, then transform any split as A, B or C."""
 
     def __init__(
