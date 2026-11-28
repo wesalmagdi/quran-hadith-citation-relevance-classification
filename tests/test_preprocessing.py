@@ -3,6 +3,10 @@
 import pytest
 import unicodedata
 
+import pandas as pd
+from src.preprocessing import preprocess_dataframe
+
+
 from src.preprocessing import (
     clean_arabic,
     tokenize_arabic
@@ -207,4 +211,216 @@ def test_tokenization_invalid_input():
 
     with pytest.raises(TypeError):
         tokenize_arabic(None)
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "<aya_start>",
+        "<aya_end>",
+        "<hadith_start>",
+        "<hadith_end>",
+        "<0x0A>"
+    ]
+)
+def test_remove_annotation_markers(marker):
+
+    assert clean_arabic(
+        f"الصلاة{marker}الزكاة"
+    ) == "الصلاة الزكاة"
+
+
+def test_annotation_case_insensitive():
+
+    assert clean_arabic(
+        "الصلاة<AYA_START>الزكاة"
+    ) == "الصلاة الزكاة"
+
+
+def test_preserve_unknown_markers():
+
+    assert clean_arabic(
+        "الصلاة<unknown>الزكاة"
+    ) == "الصلاة<unknown>الزكاة"
+
+
+def test_annotation_idempotence():
+
+    text = "الصلاة<aya_start><aya_end>الزكاة"
+
+    cleaned = clean_arabic(text)
+
+    assert clean_arabic(cleaned) == cleaned
+
+
+@pytest.fixture
+def sample_dataframe():
+
+    return pd.DataFrame({
+        "question": [
+            "مَا حُكْمُ الصَّلَاةِ؟",
+            "هل تجوز الزكاة؟"
+        ],
+        "span_text": [
+            "أَقِيمُوا الصَّلَاةَ",
+            "وَآتُوا الزَّكَاةَ"
+        ],
+        "context": [
+            "قال الله تعالى: <aya_start><aya_end>",
+            ""
+        ],
+        "question_id": ["Q001", "Q002"],
+        "Response_ID": ["R001", "R002"],
+        "Annotation_ID": ["A001", "A002"],
+        "span_start": [10, 20],
+        "span_end": [30, 40],
+        "label": [1, 0],
+        "split": ["train", "train"]
+    }, index=[10, 20])
+
+
+
+def test_dataframe_cleaned_columns(sample_dataframe):
+
+    result = preprocess_dataframe(sample_dataframe)
+
+    assert result["cleaned_question"].tolist() == [
+        "ما حكم الصلاة؟",
+        "هل تجوز الزكاة؟"
+    ]
+
+    assert result["cleaned_citation"].tolist() == [
+        "أقيموا الصلاة",
+        "وآتوا الزكاة"
+    ]
+
+    assert result["cleaned_context"].tolist() == [
+        "قال الله تعالى:",
+        ""
+    ]
+
+def test_dataframe_preserves_original(sample_dataframe):
+
+    original = sample_dataframe.copy(deep=True)
+
+    result = preprocess_dataframe(sample_dataframe)
+
+    pd.testing.assert_frame_equal(
+        sample_dataframe,
+        original
+    )
+
+    pd.testing.assert_frame_equal(
+        result[original.columns],
+        original
+    )
+
+    assert result is not sample_dataframe
+
+
+
+
+def test_dataframe_shape_and_index(sample_dataframe):
+
+    result = preprocess_dataframe(sample_dataframe)
+
+    assert len(result) == len(sample_dataframe)
+
+    assert result.shape[1] == (
+        sample_dataframe.shape[1] + 3
+    )
+
+    pd.testing.assert_index_equal(
+        result.index,
+        sample_dataframe.index
+    )
+
+
+def test_dataframe_alef_normalization(sample_dataframe):
+
+    result = preprocess_dataframe(
+        sample_dataframe,
+        normalize_alef=True
+    )
+
+    assert result["cleaned_citation"].tolist() == [
+        "اقيموا الصلاة",
+        "واتوا الزكاة"
+    ]
+
+
+def test_dataframe_allows_empty_context(sample_dataframe):
+
+    result = preprocess_dataframe(sample_dataframe)
+
+    assert result.loc[20, "cleaned_context"] == ""
+
+@pytest.mark.parametrize(
+    "column",
+    ["question", "span_text"]
+)
+def test_dataframe_rejects_empty_required_text(
+    sample_dataframe,
+    column
+):
+
+    sample_dataframe.loc[10, column] = "َــ "
+
+    with pytest.raises(ValueError):
+
+        preprocess_dataframe(sample_dataframe)
+
+
+
+@pytest.mark.parametrize(
+    "column",
+    ["question", "span_text", "context"]
+)
+def test_dataframe_missing_columns(
+    sample_dataframe,
+    column
+):
+
+    incomplete = sample_dataframe.drop(
+        columns=[column]
+    )
+
+    with pytest.raises(ValueError):
+
+        preprocess_dataframe(incomplete)
+
+
+
+def test_dataframe_invalid_input():
+
+    with pytest.raises(TypeError):
+
+        preprocess_dataframe("الصلاة")
+
+@pytest.mark.parametrize(
+    "column",
+    ["question", "span_text", "context"]
+)
+def test_dataframe_missing_text(
+    sample_dataframe,
+    column
+):
+
+    sample_dataframe.loc[10, column] = None
+
+    with pytest.raises(TypeError):
+
+        preprocess_dataframe(sample_dataframe)
+
+
+
+def test_dataframe_idempotence(sample_dataframe):
+
+    first = preprocess_dataframe(sample_dataframe)
+
+    second = preprocess_dataframe(first)
+
+    pd.testing.assert_frame_equal(
+        first,
+        second
+    )
 

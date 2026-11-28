@@ -1,5 +1,5 @@
 """Shared Arabic text preprocessing for IslamicEval Task 4."""
-
+import pandas as pd
 import re
 import unicodedata
 
@@ -50,6 +50,18 @@ ALEF_MAP = str.maketrans({
     "ٱ": "ا",
 })
 
+TEXT_COLUMNS = {
+    "question": "cleaned_question",
+    "span_text": "cleaned_citation",
+    "context": "cleaned_context",
+}
+
+ANNOTATION_PATTERN = re.compile(
+    r"<(?:aya_start|aya_end|hadith_start|hadith_end|0x0A)>",
+    flags=re.IGNORECASE
+)
+
+
 REMOVE_CHARS = (
     ARABIC_DIACRITICS
     | QURANIC_MARKS
@@ -90,7 +102,7 @@ def clean_arabic(
         text,
         flags=re.IGNORECASE
     )
-
+    text = ANNOTATION_PATTERN.sub(" ", text)
     # 3. Remove or replace selected characters
     text = text.translate(CLEANING_TABLE)
 
@@ -138,4 +150,53 @@ def tokenize_arabic(text: str) -> list[str]:
         tokens.append("".join(current))
 
     return tokens
+
+def preprocess_dataframe(
+    df: pd.DataFrame,
+    normalize_alef: bool = False
+) -> pd.DataFrame:
+    """Clean question, citation and context columns.
+
+    Preserve original text, identifiers, labels,
+    offsets and row ordering.
+
+    Return a new DataFrame without modifying the input.
+    """
+
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("Expected a pandas DataFrame")
+
+    missing_columns = [
+        column
+        for column in TEXT_COLUMNS
+        if column not in df.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing required columns: {missing_columns}"
+        )
+
+    result = df.copy()
+
+    for original, cleaned in TEXT_COLUMNS.items():
+
+        result[cleaned] = result[original].map(
+            lambda text: clean_arabic(
+                text,
+                normalize_alef=normalize_alef
+            )
+        )
+
+    for column in [
+        "cleaned_question",
+        "cleaned_citation"
+    ]:
+
+        if result[column].eq("").any():
+            raise ValueError(
+                f"Empty required text after cleaning: {column}"
+            )
+
+    return result
 
