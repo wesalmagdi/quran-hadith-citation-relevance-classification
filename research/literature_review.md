@@ -24,7 +24,26 @@ One entry per paper. Every member adds at least one entry and links it to their 
 
 <!-- Copy the table above for each paper. -->
 
-### Member 3 — Small MLP for Arabic text classification
+
+### Enhanced Multinomial Naive Bayes for Arabic citation relevance
+
+| Field | Entry |
+|---|---|
+| Citation | Mohammad, A. H., Alwada'n, T., and Al-Momani, O. (2016). *Arabic Text Categorization Using Support Vector Machine, Naïve Bayes and Neural Network*. GSTF Journal on Computing, 5(1), 108–115. [Paper](https://doi.org/10.7603/s40601-016-0016-9). |
+| Task and dataset | Arabic topic classification using 1,400 news documents across eight balanced categories, including Religion. |
+| Input | Individual Arabic documents represented by numerical term vectors. |
+| Preprocessing / features | Discusses document cleaning, stemming, dimensionality reduction, Chi-square feature selection, term frequency and TF-IDF weighting. The exact experimental NB feature configuration is not fully specified. |
+| Models | SVM, Naive Bayes and MLP. Section 6 describes count-based Naive Bayes with additive smoothing, corresponding to Multinomial Naive Bayes. |
+| Split and metrics | 880 training documents and 520 test documents. Precision, recall and F1. |
+| Reported NB results | Average precision: 0.754; average recall: 0.759; average F1: 0.756. Religion-category precision: 0.791; recall: 0.721; F1: 0.754. |
+| Limitations and relevance | The paper investigates balanced Arabic document-topic classification, while our project addresses imbalanced binary citation relevance. Its published scores provide research context but are not directly comparable to our results. |
+| What we adopt | Multinomial Naive Bayes, additive smoothing, term-based representations and feature selection. |
+| Proposed enhancements | Quran-specific Arabic preprocessing, separate question and citation representations, word and character similarity, relationship features, surrounding answer context, smoothing optimization, alternative class priors, Chi-square feature ranking, optional Alef normalization and validation-based decision threshold optimization. |
+| Experimental approach | Establish a paper-inspired count-based baseline, compare the shared A/B/C feature configurations, and evaluate additional enhancements using the fixed internal validation partition. Freeze the selected configuration before final refitting and reserved development evaluation. |
+| Added by | Member 2 |
+
+
+### Small MLP for Arabic text classification
 
 | Field | Entry |
 |---|---|
@@ -38,7 +57,7 @@ One entry per paper. Every member adds at least one entry and links it to their 
 | Limitations and relevance | Its balanced document-topic task differs from our imbalanced, binary question–citation task. It provides an Arabic example of the MLP approach, but its scores are not directly comparable with ours. |
 | What we adopt | An MLP as a basic Arabic classifier, adapted to the team's shared question/citation features. Our notebook compares A/B/C using 32 hidden neurons, then tests 64 neurons, stronger regularization, and training-only oversampling on the best initial feature version. Our ReLU/Adam implementation adapts the approach rather than reproducing the paper's settings.|
 
-### Member 4 — Linear SVM for Arabic answer selection
+### Linear SVM for Arabic answer selection
 
 | Field | Entry |
 |---|---|
