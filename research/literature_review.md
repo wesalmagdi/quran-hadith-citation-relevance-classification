@@ -24,6 +24,20 @@ One entry per paper. Every member adds at least one entry and links it to their 
 
 <!-- Copy the table above for each paper. -->
 
+### Member 3 — Small MLP for Arabic text classification
+
+| Field | Entry |
+|---|---|
+| Citation | Mohammad, A. H., Alwada'n, T., and Al-Momani, O. (2016). *Arabic Text Categorization Using Support vector machine, Naïve Bayes and Neural Network*. GSTF Journal on Computing, 5(1), 108–115. [Paper](https://link.springer.com/article/10.7603/s40601-016-0016-9) · [PDF](https://link.springer.com/content/pdf/10.7603/s40601-016-0016-9.pdf) |
+| Task and dataset | Arabic topic classification using 1,400 news documents across eight balanced categories. |
+| Input | One Arabic document represented by a numerical term vector. |
+| Preprocessing / features | Discusses cleaning, stemming, term selection, and weighting methods including TF-IDF. The exact experimental feature pipeline is not fully specified. |
+| Models | SVM, Naïve Bayes, and a feedforward MLP. The MLP uses tanh in its hidden layer and compares 400-input and 600-input configurations. |
+| Split and metrics | 880 training documents and 520 test documents. Reports precision, recall, and F1. |
+| Reported results | Average F1: SVM 0.775 and NB 0.756, MLP 0.668804 with 400 inputs and 0.698137 with 600 inputs. SVM performed best in this study. |
+| Limitations and relevance | Its balanced document-topic task differs from our imbalanced, binary question–citation task. It provides an Arabic example of the MLP approach, but its scores are not directly comparable with ours. |
+| What we adopt | An MLP as a basic Arabic classifier, adapted to the team's shared question/citation features. Our notebook compares A/B/C using 32 hidden neurons, then tests 64 neurons, stronger regularization, and training-only oversampling on the best initial feature version. Our ReLU/Adam implementation adapts the approach rather than reproducing the paper's settings.|
+
 ### Member 4 — Linear SVM for Arabic answer selection
 
 | Field | Entry |
