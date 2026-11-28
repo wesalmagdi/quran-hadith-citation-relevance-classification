@@ -23,6 +23,7 @@ The default cleaning implementation performs:
 - Unicode NFC normalization.
 - Arabic diacritic removal.
 - Selected Quranic annotation mark removal.
+- Arabic Subscript Alef (U+0656) removal, while preserving meaningful Hamza marks.
 - Tatweel removal.
 - Directional control character removal.
 - Encoded line-break removal.
@@ -74,6 +75,15 @@ Empty cleaned questions and citations are rejected. Empty contexts are permitted
 
 Context must be extracted before preprocessing because cleaning changes character positions.
 
+For prepared rows, retain `generated_answer`, `span_start`, `span_end`,
+`context_before` and `context_after` when calling `preprocess_dataframe`.
+The cleaner uses these original positions to remove the portions of known
+annotation tags that intersect the context windows, including tags cut by
+the 300-character boundaries. It does not guess from words such as `start`.
+Raw contexts, answers, citation text and offsets remain unchanged. If source
+metadata is absent, ordinary string cleaning still works, but partial tag
+removal cannot be guaranteed. Inconsistent source metadata is rejected.
+
 ## 5. Character Similarity
 
 The `CharacterSimilarity` class calculates row-wise cosine similarity between question and citation TF-IDF vectors.
@@ -124,7 +134,11 @@ The preprocessing analysis covers 3,996 internal training citation records.
 | Questions | 2,131 | 2,101 |
 | Quranic citations | 5,878 | 4,158 |
 | Hadith citations | 9,148 | 5,700 |
-| Context | 33,997 | 27,241 |
+| Context | 33,997 | 27,233 |
+
+The context vocabulary above reflects the follow-up fixes. Existing saved
+notebook outputs predate those fixes; restart the kernel and run all cells
+to refresh them before committing the notebook again.
 
 Context cleaning preserves all training contexts while removing the observed annotation artifacts.
 
@@ -136,7 +150,7 @@ Relevant citations exhibit higher mean character similarity in the training part
 
 ## 8. Testing and Reproducibility
 
-The complete project test suite contains 104 passing tests:
+The complete project test suite contains 113 passing tests after the review fixes:
 
 | Component | Tests |
 |---|---:|
@@ -145,9 +159,12 @@ The complete project test suite contains 104 passing tests:
 | Character similarity | 13 |
 | Annotation removal | 8 |
 | DataFrame preprocessing | 15 |
-| Total | 104 |
+| Review regression tests | 9 |
+| Total | 113 |
 
-Successfully tested environments:
+The updated 113-test suite was verified with Python 3.12.14. The original
+104-test suite had the following recorded environments; the follow-up fixes
+have not been independently rerun in those environments:
 
 | Component | Environment 1 | Environment 2 |
 |---|---|---|
@@ -158,6 +175,12 @@ Successfully tested environments:
 Run the complete suite using `python -m pytest -q`.
 
 The analysis notebook uses committed question split manifests rather than temporary split files. Generate the prepared dataset before executing the notebook.
+
+`tests/test_preprocessing_fixes.py` covers the missing vowel mark, all possible
+cuts through each known annotation tag, preservation of ordinary words and
+unknown tags, raw-column preservation, idempotence and invalid source metadata.
+The duplicate `test_related_words` definition was removed without changing
+the character similarity implementation.
 
 ## 9. Limitations
 

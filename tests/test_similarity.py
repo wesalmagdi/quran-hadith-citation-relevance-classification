@@ -49,16 +49,6 @@ def test_related_words(fitted_model):
     assert scores[0] > scores[1]
 
 
-def test_related_words(fitted_model):
-
-    scores = fitted_model.transform(
-        ["الصلاة", "الصلاة"],
-        ["بالصلاة", "الصيام"]
-    )
-
-    assert scores[0] > scores[1]
-
-
 def test_symmetry(fitted_model):
 
     forward = fitted_model.transform(

@@ -2,6 +2,7 @@
 import pandas as pd
 import re
 import unicodedata
+import operator
 
 
 ## what to transform!!
@@ -14,6 +15,7 @@ ARABIC_DIACRITICS = {
 }
 
 QURANIC_MARKS = {
+    "\u0656",  # Arabic Subscript Alef
     "\u0657",
     "\u065E",
     "\u0670",
@@ -54,6 +56,11 @@ TEXT_COLUMNS = {
     "question": "cleaned_question",
     "span_text": "cleaned_citation",
     "context": "cleaned_context",
+}
+
+CONTEXT_SOURCE_COLUMNS = {
+    "generated_answer", "span_start", "span_end",
+    "context_before", "context_after",
 }
 
 ANNOTATION_PATTERN = re.compile(
@@ -151,6 +158,50 @@ def tokenize_arabic(text: str) -> list[str]:
 
     return tokens
 
+
+def _clean_context_from_source(row, normalize_alef):
+    """Remove known tags, including window-cut fragments, using raw positions.
+
+    The raw context and offsets stay unchanged. Source positions distinguish
+    real tag fragments from ordinary text such as the word 'start'.
+    """
+    answer = row["generated_answer"]
+    before = row["context_before"]
+    after = row["context_after"]
+    context = row["context"]
+    if not all(isinstance(value, str) for value in (answer, before, after, context)):
+        raise TypeError("Expected strings in context source fields")
+
+    start = operator.index(row["span_start"])
+    end = operator.index(row["span_end"])
+    left = start - len(before)
+    right = end + len(after)
+    if not (0 <= left <= start < end <= right <= len(answer)):
+        raise ValueError("Invalid context source offsets")
+    if (answer[left:start] != before or answer[end:right] != after
+            or context != f"{before} {after}".strip()):
+        raise ValueError("Raw context does not match its source offsets")
+
+    markers = list(ANNOTATION_PATTERN.finditer(answer))
+
+    def without_markers(window_start, window_end):
+        pieces = []
+        cursor = window_start
+        for marker in markers:
+            if marker.end() <= window_start:
+                continue
+            if marker.start() >= window_end:
+                break
+            # Remove only the part of this known tag inside the raw window.
+            pieces.extend((answer[cursor:max(window_start, marker.start())], " "))
+            cursor = min(window_end, marker.end())
+        pieces.append(answer[cursor:window_end])
+        return "".join(pieces)
+
+    text = f"{without_markers(left, start)} {without_markers(end, right)}"
+    return clean_arabic(text, normalize_alef=normalize_alef)
+
+
 def preprocess_dataframe(
     df: pd.DataFrame,
     normalize_alef: bool = False
@@ -178,15 +229,21 @@ def preprocess_dataframe(
         )
 
     result = df.copy()
+    has_context_source = CONTEXT_SOURCE_COLUMNS.issubset(result.columns)
 
     for original, cleaned in TEXT_COLUMNS.items():
-
-        result[cleaned] = result[original].map(
-            lambda text: clean_arabic(
-                text,
-                normalize_alef=normalize_alef
+        if original == "context" and has_context_source and not result.empty:
+            result[cleaned] = result.apply(
+                lambda row: _clean_context_from_source(row, normalize_alef),
+                axis=1,
             )
-        )
+        else:
+            result[cleaned] = result[original].map(
+                lambda text: clean_arabic(
+                    text,
+                    normalize_alef=normalize_alef
+                )
+            )
 
     for column in [
         "cleaned_question",
