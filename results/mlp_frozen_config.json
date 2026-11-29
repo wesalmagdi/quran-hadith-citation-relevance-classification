@@ -1,0 +1,53 @@
+{
+  "selected_run_id": "mlp_C_h64_a0.0001_original",
+  "feature_version": "C",
+  "resampling": "none",
+  "selection_metric": "validation macro_f1",
+  "model_parameters": {
+    "activation": "relu",
+    "alpha": 0.0001,
+    "batch_size": 128,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "early_stopping": false,
+    "epsilon": 1e-08,
+    "hidden_layer_sizes": [
+      64
+    ],
+    "learning_rate": "constant",
+    "learning_rate_init": 0.001,
+    "max_fun": 15000,
+    "max_iter": 200,
+    "momentum": 0.9,
+    "n_iter_no_change": 10,
+    "nesterovs_momentum": true,
+    "power_t": 0.5,
+    "random_state": 7,
+    "shuffle": true,
+    "solver": "adam",
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": false,
+    "warm_start": false
+  },
+  "feature_settings": {
+    "word_max_features": 4000,
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "context_max_features": 4000
+  },
+  "upstream_commit": "d2db5e28253e3cd6da4495c9cd96edda2e6f7c50",
+  "environment": {
+    "python": "3.12.6",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1"
+  }
+}
