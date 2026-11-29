@@ -1,0 +1,2 @@
+model,run_id,split,train_rows,dev_rows,accuracy,macro_f1,precision_0,recall_0,f1-score_0,support_0,precision_1,recall_1,f1-score_1,support_1,confusion_matrix,official_question_f1
+Logistic Regression,lr_C_1_balanced,dev,4957,282,0.5390070921985816,0.5381708238851095,0.5030674846625767,0.6259541984732825,0.5578231292517006,131.0,0.5882352941176471,0.46357615894039733,0.5185185185185185,151.0,"[[82, 49], [81, 70]]",0.459631
