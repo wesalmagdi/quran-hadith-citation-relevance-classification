@@ -24,6 +24,7 @@ LENGTH_FEATURES = (
 def _pair_statistics(question, citation):
     question_tokens = tokenize_arabic(question)
     citation_tokens = tokenize_arabic(citation)
+    # Overlap counts unique words. Lengths below still count repeats.
     question_set, citation_set = set(question_tokens), set(citation_tokens)
     shared = len(question_set & citation_set)
     return (
@@ -56,6 +57,7 @@ class FeatureBuilder(BaseEstimator):
     def fit(self, train_df):
         questions = train_df["cleaned_question"].tolist()
         citations = train_df["cleaned_citation"].tolist()
+        #one vocabulary keeps both sides on the same feature columns.
         corpus = questions + citations
         word = self._word_vectorizer(self.word_max_features).fit(corpus)
         char = CharacterSimilarity(ngram_range=self.char_ngram_range)
@@ -64,10 +66,12 @@ class FeatureBuilder(BaseEstimator):
             char.fit(questions, citations)
         else:
             char = None
+        # Context gets its own vocabulary and IDF weights.
         contexts = train_df["cleaned_context"].tolist()
         context = self._word_vectorizer(self.context_max_features)
         context = context.fit(contexts) if any(map(tokenize_arabic, contexts)) else None
         stats = self._statistics(questions, citations)
+        # Scale the overlap count and four lengths using training maxima.
         scaler = MaxAbsScaler().fit(stats[:, [0, 4, 5, 6, 7]])
         self.word_, self.char_, self.context_, self.scaler_ = word, char, context, scaler
         return self
@@ -94,9 +98,11 @@ class FeatureBuilder(BaseEstimator):
         citations = df["cleaned_citation"].tolist()
         question = self.word_.transform(questions)
         citation = self.word_.transform(citations)
+        #Version A is just the TF-IDF vectors of the two sides, stacked horizontally
         blocks = [question, citation]
         if version in ("B", "C"):
             product = question.multiply(citation)
+            # The word vectors are L2-normalized, so their dot product is cosine.
             cosine = np.asarray(product.sum(axis=1)).ravel().clip(0, 1)
             char = (
                 self.char_.transform(questions, citations)
@@ -108,12 +114,14 @@ class FeatureBuilder(BaseEstimator):
             scalars = np.column_stack(
                 (cosine, char, scaled[:, 0], stats[:, 1:4], scaled[:, 1:], types)
             )
+            # Absolute differences keep the features nonnegative for Naive Bayes.
             blocks.extend((abs(question - citation), product, sparse.csr_matrix(scalars)))
         if version == "C" and self.context_ is not None:
+            # Version C adds context after all the Version B columns.
             blocks.append(self.context_.transform(df["cleaned_context"]))
         return sparse.hstack(blocks, format="csr")
 
-    def get_feature_names_out(self, version="A"):
+    def get_feature_names_out(self, version="A"):   # make name for each feature column
         check_is_fitted(self, "word_")
         self._validate_version(version)
         tokens = self.word_.get_feature_names_out()
