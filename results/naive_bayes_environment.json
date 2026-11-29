@@ -1,11 +1,11 @@
 {
-  "python": "3.11.16",
-  "unicode": "14.0.0",
-  "pandas": "3.0.6",
-  "numpy": "2.4.6",
-  "scipy": "1.17.1",
+  "python": "3.12.13",
+  "unicode": "15.0.0",
+  "pandas": "3.1.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
   "sklearn": "1.9.1",
-  "platform": "Linux-7.2.5-3-omarchy-x86_64-with-glibc2.44",
-  "git_commit": "18a850b31c7dd4d8720f8ecc4f1e1449961696af",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "git_commit": "9d7c7617d1e78709a8a361de30280441357bf54f",
   "upstream_commit": "d2db5e28253e3cd6da4495c9cd96edda2e6f7c50"
 }

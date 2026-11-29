@@ -1,12 +1,12 @@
 {
-  "selected_run": "nb_C_a0.1_empirical_k2000_alef0_t0.6",
+  "selected_run": "nb_C_a0.1_empirical_k2000_alef1_tdefault",
   "selected": {
     "version": "C",
     "alpha": 0.1,
     "fit_prior": true,
     "k": 2000,
-    "alef": false,
-    "threshold": 0.6
+    "alef": true,
+    "threshold": null
   },
   "all_runs": {
     "nb_COUNT_a1_empirical_kall_alef0_tdefault": {
@@ -129,92 +129,92 @@
       "alef": true,
       "threshold": null
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.1": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.1": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.1
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.2": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.2": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.2
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.3": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.3": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.3
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.4": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.4": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.4
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.5": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.5": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.5
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.6": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.6": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.6
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.7": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.7": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.7
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.8": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.8": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.8
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.9": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.9": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.9
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.95": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.95": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.95
     },
-    "nb_C_a0.1_empirical_k2000_alef0_t0.99": {
+    "nb_C_a0.1_empirical_k2000_alef1_t0.99": {
       "version": "C",
       "alpha": 0.1,
       "fit_prior": true,
       "k": 2000,
-      "alef": false,
+      "alef": true,
       "threshold": 0.99
     }
   },
