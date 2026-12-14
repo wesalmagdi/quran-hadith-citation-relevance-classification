@@ -1,10 +1,10 @@
 # Member 1 handoff
 
-Use [the baseline guide](mlp_baseline.md) to reproduce the original MLP and majority baseline. The original partitions contain 3,996 training rows, 961 validation rows, and 282 reserved development rows. Use `results/mlp_baseline/grouped_folds.csv` for the shared three-fold comparison and join features by `question_id`, `Response_ID`, and `Annotation_ID`.
+Use the **finalized 64-unit MLP configuration** as the classifier for the next matched lexical and semantic comparison. The other MLP settings below are experiments.
 
 ## Results to carry forward
 
-The finalized MLP is the original Version C model with one 64-unit layer and alpha 0.0001. It leads the candidates on the original internal validation split. Run `python -m src.final_mlp` to refit it on all 4,957 retained rows and save the fitted feature builder and classifier together. The command writes the local model to `results/predictions/final_mlp/model.joblib` and records its settings and scores in `results/mlp_baseline/final_model.json`. Load only a model file you trust, using the scikit-learn version recorded with it.
+The [finalized MLP](../results/mlp_baseline/final_model.json) is the original Version C model with one 64-unit layer and alpha 0.0001. It led the original internal validation comparison. The table shows why the lexical candidate is worth reporting while the official selection follows validation.
 
 | Comparison | Original MLP | Selected lexical candidate |
 | --- | ---: | ---: |
@@ -16,14 +16,23 @@ The lexical candidate used Version C, 2,000 chi-square features, one 64-unit lay
 
 ## What the overfitting checks showed
 
-Run `python -m src.mlp_capacity_check` from the repository root to reproduce the lexical capacity comparison. Read `results/mlp_lexical_optimization/capacity_summary.csv` for the best checkpoint of each configuration and `capacity_check.csv` for the training curve. All runs use the original preprocessing and the same 2,000 lexical features selected using training labels only.
+Run `python -m src.mlp_capacity_check` to reproduce the layer and regularization comparison. [capacity_check.csv](../results/mlp_lexical_optimization/capacity_check.csv) records every measured checkpoint. The command prints the best checkpoint for each configuration. All runs use the same 2,000 lexical features selected using training labels only. In the earlier run of the 64-unit setting, validation macro-F1 at epoch 1 was 0.4580.
 
 The best new checkpoint by internal validation macro-F1 used one 32-unit hidden layer, L2 alpha 0.01, seed 7, and 55 epochs. The 64-unit, 35-epoch result was effectively tied and stopped earlier. Neither exceeded the historical 0.7194 validation macro-F1. The two-layer model nearly perfectly fitted its training rows but performed worse on validation. This supports a capacity-related explanation in this experiment. It does not establish that the model needs semantic features or explain the full development gap.
 
 The separate grouped screening used 32 units and 35 epochs for all four runs. Mean validation macro-F1 was 0.6732 with context, 0.5611 without context, 0.6712 with stronger L2, and 0.6907 with context and training-only oversampling. Train macro-F1 for the oversampled model was 0.9441, so the gap remained. Oversampling improved two of three folds. These are exploratory model-selection results from `grouped_diagnostics.csv`, recorded from the session run. They do not replace the final development result.
 
-## What Member 2 needs
+## Reproduce and hand over
 
-- Keep the frozen citation IDs and return IDs alongside each feature row. The original text and lexical inputs give the semantic features a common evaluation set.
-- Use the shared lexical comparison and the 32-unit MLP settings in `capacity_selected.json` as a candidate for a matched comparison. Fit a fresh classifier for each input representation. Lexical weights and the chi-square selector cannot be reused on semantic columns.
-- Hold the classifier settings fixed when comparing inputs. Fit learned transforms within each training fold. Use a group-disjoint inner split if tuning again before scoring an outer fold.
+From the repository root, use the prepared data and official scorer described in the README:
+
+```powershell
+python -m src.grouped_splits
+python -m src.mlp_baseline
+python -m src.final_mlp
+```
+
+- **Shared folds.** [grouped_folds.csv](../results/mlp_baseline/grouped_folds.csv) assigns each of the 4,957 retained citations to one validation fold. For fold `k`, hold out rows where `validation_fold == k` and fit on the other rows. Join features by `question_id`, `Response_ID`, and `Annotation_ID`. The [split audit](../results/mlp_baseline/split_audit.json) records counts and class balance for the original 3,996 training, 961 validation, and 282 reserved development rows.
+- **Baseline reproduction.** [metrics.csv](../results/mlp_baseline/metrics.csv) records train and validation scores and timing for the original MLP and majority baseline. [run.json](../results/mlp_baseline/run.json) records the environment and the match with historical scores. Generated prediction TSVs and the training reference stay local.
+- **Final refit.** The final command trains on all 4,957 retained rows and saves the feature builder and classifier together at `results/predictions/final_mlp/model.joblib`. The artifact stays local. Use the scikit-learn version recorded with it and load only trusted files.
+- **Next comparison.** Hold the [finalized classifier settings](../results/mlp_frozen_config.json) fixed and fit a fresh MLP for each representation on the same folds. Fit learned transforms on the training portion only. If tuning again, use a separate question-disjoint inner split. The 32-unit configuration in `capacity_selected.json` records an experimental checkpoint.

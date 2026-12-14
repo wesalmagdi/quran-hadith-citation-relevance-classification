@@ -57,7 +57,6 @@ def run():
     history = pd.DataFrame(rows)
     history.to_csv(output / "capacity_check.csv", index=False)
     finalists = history.loc[history.groupby("run", sort=False).validation_macro_f1.idxmax()]
-    finalists.to_csv(output / "capacity_summary.csv", index=False)
     predictions = val[["question_id", "Response_ID", "Annotation_ID"]].assign(
         label=val.label, prediction=best_model.predict(val_x)
     )
