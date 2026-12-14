@@ -34,6 +34,9 @@ def classification_metrics(y_true, y_pred):
     for label in ("0", "1"):
         for metric in ("precision", "recall", "f1-score", "support"):
             metrics[f"{metric}_{label}"] = float(report[label][metric])
+    metrics["balanced_accuracy"] = sum(
+        metrics[f"recall_{label}"] for label in (0, 1) if metrics[f"support_{label}"]
+    ) / len(np.unique(y_true))
     metrics["confusion_matrix"] = json.dumps(
         confusion_matrix(y_true, y_pred, labels=[0, 1]).tolist())
     return metrics

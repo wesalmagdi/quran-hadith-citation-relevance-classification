@@ -1,0 +1,9 @@
+{
+  "run_id": "chi2_2000_l2",
+  "features": 2000,
+  "hidden_units": 64,
+  "alpha": 0.01,
+  "selection_metric": "internal validation macro-F1",
+  "validation_macro_f1": 0.7052147239263804,
+  "beats_original_validation": false
+}

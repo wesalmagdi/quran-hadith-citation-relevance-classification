@@ -1,0 +1,18 @@
+{
+  "run": "one_layer_32",
+  "layers": [
+    32
+  ],
+  "alpha": 0.01,
+  "epoch": 55,
+  "train_macro_f1": 0.9633713310734646,
+  "validation_macro_f1": 0.700222816399287,
+  "gap": 0.26314851467417766,
+  "features": "C",
+  "feature_selection": "chi2",
+  "selected_columns": 2000,
+  "seed": 7,
+  "batch_size": 128,
+  "selection_split": "original internal validation",
+  "assessment": "model selection only; reserved development was not used"
+}

@@ -1,0 +1,117 @@
+{
+  "seed": 7,
+  "partitions": {
+    "train": {
+      "rows": 3996,
+      "questions": 309,
+      "label_counts": {
+        "0": 660,
+        "1": 3336
+      },
+      "relevant_fraction": 0.8348348348348348
+    },
+    "val": {
+      "rows": 961,
+      "questions": 78,
+      "label_counts": {
+        "0": 149,
+        "1": 812
+      },
+      "relevant_fraction": 0.8449531737773153
+    },
+    "dev": {
+      "rows": 282,
+      "questions": 111,
+      "label_counts": {
+        "0": 131,
+        "1": 151
+      },
+      "relevant_fraction": 0.5354609929078015
+    }
+  },
+  "question_overlap": {
+    "train_val": 0,
+    "train_dev": 0,
+    "val_dev": 0
+  },
+  "duplicate_citation_keys": 0,
+  "missing_or_blank": {
+    "question_id": 0,
+    "Response_ID": 0,
+    "Annotation_ID": 0,
+    "span_type": 0,
+    "span_text": 0,
+    "relevance_label": 0,
+    "question": 0,
+    "generated_answer": 0,
+    "span_start": 0,
+    "span_end": 0,
+    "context_before": 2,
+    "context_after": 0,
+    "context": 0,
+    "label": 0,
+    "split": 0
+  },
+  "folds": {
+    "1": {
+      "train": {
+        "rows": 3271,
+        "questions": 258,
+        "label_counts": {
+          "0": 486,
+          "1": 2785
+        },
+        "relevant_fraction": 0.8514215836135738
+      },
+      "validation": {
+        "rows": 1686,
+        "questions": 129,
+        "label_counts": {
+          "0": 323,
+          "1": 1363
+        },
+        "relevant_fraction": 0.8084223013048636
+      }
+    },
+    "2": {
+      "train": {
+        "rows": 3424,
+        "questions": 259,
+        "label_counts": {
+          "0": 570,
+          "1": 2854
+        },
+        "relevant_fraction": 0.8335280373831776
+      },
+      "validation": {
+        "rows": 1533,
+        "questions": 128,
+        "label_counts": {
+          "0": 239,
+          "1": 1294
+        },
+        "relevant_fraction": 0.8440965427266797
+      }
+    },
+    "3": {
+      "train": {
+        "rows": 3219,
+        "questions": 257,
+        "label_counts": {
+          "0": 562,
+          "1": 2657
+        },
+        "relevant_fraction": 0.8254116185150668
+      },
+      "validation": {
+        "rows": 1738,
+        "questions": 130,
+        "label_counts": {
+          "0": 247,
+          "1": 1491
+        },
+        "relevant_fraction": 0.8578826237054085
+      }
+    }
+  }
+}

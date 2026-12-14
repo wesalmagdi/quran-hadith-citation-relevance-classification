@@ -1,0 +1,26 @@
+{
+  "frozen_configuration": "results/mlp_frozen_config.json",
+  "selected_run_id": "mlp_C_h64_a0.0001_original",
+  "seed": 7,
+  "environment": {
+    "python": "3.13.13",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.5.2"
+  },
+  "validation_comparison": {
+    "accuracy": {
+      "saved": 0.8574401664932362,
+      "reproduced": 0.8574401664932362
+    },
+    "macro_f1": {
+      "saved": 0.7194280173470149,
+      "reproduced": 0.7194280173470149
+    },
+    "official_question_f1": {
+      "saved": 0.871672,
+      "reproduced": 0.871672
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "selected_run_id": "mlp_C_h64_a0.0001_original",
+  "selection_metric": "internal validation macro-F1",
+  "validation_macro_f1": 0.7194280173470149,
+  "configuration": "results/mlp_frozen_config.json",
+  "artifact": "results/predictions/final_mlp/model.joblib",
+  "train_rows": 4957,
+  "development_rows": 282,
+  "epochs_run": 46,
+  "python": "3.13.13",
+  "scikit_learn": "1.5.2",
+  "development_metrics": {
+    "accuracy": 0.5177304964539007,
+    "macro_f1": 0.5078281402392074,
+    "precision_0": 0.4774774774774775,
+    "recall_0": 0.40458015267175573,
+    "f1-score_0": 0.4380165289256198,
+    "support_0": 131.0,
+    "precision_1": 0.543859649122807,
+    "recall_1": 0.6158940397350994,
+    "f1-score_1": 0.577639751552795,
+    "support_1": 151.0,
+    "balanced_accuracy": 0.5102370962034275,
+    "confusion_matrix": "[[53, 78], [58, 93]]",
+    "official_question_f1": 0.512334
+  }
+}
