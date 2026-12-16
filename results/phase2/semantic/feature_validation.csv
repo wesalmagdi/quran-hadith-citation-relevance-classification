@@ -1,0 +1,13 @@
+variant,split,feature_set,rows,dimensions,dtype,finite,row_alignment,size_MiB
+P0,train,F,3996,3843,float32,True,True,58.58
+P0,val,F,961,3843,float32,True,True,14.09
+P0,dev,F,282,3843,float32,True,True,4.13
+P1,train,D,3996,1536,float32,True,True,23.41
+P1,train,E,3996,3073,float32,True,True,46.84
+P1,train,F,3996,3843,float32,True,True,58.58
+P1,val,D,961,1536,float32,True,True,5.63
+P1,val,E,961,3073,float32,True,True,11.27
+P1,val,F,961,3843,float32,True,True,14.09
+P1,dev,D,282,1536,float32,True,True,1.65
+P1,dev,E,282,3073,float32,True,True,3.31
+P1,dev,F,282,3843,float32,True,True,4.13

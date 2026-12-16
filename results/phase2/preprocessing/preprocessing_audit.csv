@@ -1,0 +1,10 @@
+split,field,rows,changed_rows,changed_percentage,p0_empty,p1_empty,p0_vocabulary,p1_vocabulary,p0_mean_chars,p1_mean_chars
+train,cleaned_question,3996,968,24.22,0,0,2101,2128,71.68,72.59
+train,cleaned_citation,3996,3385,84.71,0,0,8720,13436,73.35,113.37
+train,cleaned_context,3996,3819,95.57,0,0,27233,33618,524.83,558.55
+val,cleaned_question,961,234,24.35,0,0,631,656,66.5,72.49
+val,cleaned_citation,961,837,87.1,0,0,3647,5132,76.9,120.63
+val,cleaned_context,961,915,95.21,0,0,11028,12865,520.74,552.22
+dev,cleaned_question,282,47,16.67,0,0,789,806,51.51,52.6
+dev,cleaned_citation,282,195,69.15,0,0,2023,2481,93.2,140.41
+dev,cleaned_context,282,243,86.17,0,0,4285,4735,472.59,497.51

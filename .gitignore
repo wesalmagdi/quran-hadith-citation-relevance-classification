@@ -34,3 +34,6 @@ Thumbs.db
 # Secrets
 .env
 *.key
+
+# Phase 2 generated semantic artifacts
+/artifacts/phase2/

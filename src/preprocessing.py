@@ -159,7 +159,7 @@ def tokenize_arabic(text: str) -> list[str]:
     return tokens
 
 
-def _clean_context_from_source(row, normalize_alef):
+def _extract_context_without_markers(row):
     """Remove known tags, including window-cut fragments, using raw positions.
 
     The raw context and offsets stay unchanged. Source positions distinguish
@@ -198,7 +198,12 @@ def _clean_context_from_source(row, normalize_alef):
         pieces.append(answer[cursor:window_end])
         return "".join(pieces)
 
-    text = f"{without_markers(left, start)} {without_markers(end, right)}"
+    return f"{without_markers(left, start)} {without_markers(end, right)}"
+
+
+def _clean_context_from_source(row, normalize_alef):
+    """Apply original P0 cleaning to source-aware context."""
+    text = _extract_context_without_markers(row)
     return clean_arabic(text, normalize_alef=normalize_alef)
 
 

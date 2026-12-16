@@ -1,0 +1,27 @@
+{
+    "seed": 7,
+    "preprocessing_variants": ["P0", "P1"],
+    "semantic_encoder": {
+        "model": "intfloat/multilingual-e5-base",
+        "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+        "embedding_dim": 768,
+        "max_length": 512,
+        "prefix": "query: ",
+        "pooling": "mean",
+        "normalize_embeddings": true,
+        "frozen": true,
+        "batch_size": 8,
+        "dtype": "float32"
+    },
+    "feature_dimensions": {
+        "D": 1536,
+        "E": 3073,
+        "F": 3843
+    },
+    "required_experiments": {
+        "P0": ["F"],
+        "P1": ["D", "E", "F"]
+    },
+    "splits": ["train", "val", "dev"],
+    "cache_directory": "artifacts/phase2/embeddings"
+}
