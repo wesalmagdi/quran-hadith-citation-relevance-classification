@@ -1,0 +1,20 @@
+{
+  "train": {
+    "rows": 3996,
+    "questions": 309,
+    "raw_columns_preserved": true,
+    "duplicate_keys": 0
+  },
+  "val": {
+    "rows": 961,
+    "questions": 78,
+    "raw_columns_preserved": true,
+    "duplicate_keys": 0
+  },
+  "dev": {
+    "rows": 282,
+    "questions": 111,
+    "raw_columns_preserved": true,
+    "duplicate_keys": 0
+  }
+}
