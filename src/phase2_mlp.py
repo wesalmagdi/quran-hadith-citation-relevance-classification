@@ -52,6 +52,21 @@ def stable_hash(value):
     return sha256(json.dumps(value, sort_keys=True, default=_json_default).encode()).hexdigest()
 
 
+def frozen_config_hash(config):
+    """Hash frozen settings while accepting the clearer Phase 1 field label.
+
+    Older checkpoints/receipts used ``parameters`` for these same baseline
+    defaults. Canonicalize only that key so a label-only correction preserves
+    their receipts. Every parameter value and selected spec remains hashed.
+    """
+    canonical = dict(config)
+    if 'phase1_base_parameters' in canonical:
+        if 'parameters' in canonical:
+            raise ValueError('Frozen config has both legacy and renamed baseline parameter fields')
+        canonical['parameters'] = canonical.pop('phase1_base_parameters')
+    return stable_hash(canonical)
+
+
 def save_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -491,7 +506,7 @@ class Member3Experiments:
             'internal_official_question_f1': selected['validation_metrics']['official_question_f1'],
             'development_used_for_selection': False,
             'refit_procedure': 'Fresh MLP on all 4957 retained rows, exact internally selected epoch budget',
-            'parameters': self.parameters, 'encoder': json.loads((self.root / 'configs/phase2.json').read_text())['semantic_encoder']}
+            'phase1_base_parameters': self.parameters, 'encoder': json.loads((self.root / 'configs/phase2.json').read_text())['semantic_encoder']}
         save_json(self.out / 'frozen_config.json', frozen)
         representation, spec = frozen['representation'], ModelSpec(**frozen['spec'])
         indices = np.arange(len(self.meta))
@@ -499,7 +514,7 @@ class Member3Experiments:
         bundle = self.bank.matrices(representation, indices, empty)
         checkpoint = self.artifacts / 'selected_model.joblib'
         receipt = self.artifacts / 'selected_model_receipt.json'
-        freeze_hash = stable_hash(frozen)
+        freeze_hash = frozen_config_hash(frozen)
         if checkpoint.exists() and receipt.exists() and json.loads(receipt.read_text()).get('frozen_sha256') == freeze_hash:
             print('REUSED frozen full-pool checkpoint.', flush=True)
         else:
@@ -523,12 +538,12 @@ class Member3Experiments:
             raise ValueError('Invalid or mismatched frozen configuration')
         checkpoint = self.artifacts / 'selected_model.joblib'
         receipt = json.loads((self.artifacts / 'selected_model_receipt.json').read_text())
-        if receipt['model_sha256'] != file_hash(checkpoint) or receipt['frozen_sha256'] != stable_hash(frozen):
+        if receipt['model_sha256'] != file_hash(checkpoint) or receipt['frozen_sha256'] != frozen_config_hash(frozen):
             raise ValueError('Frozen checkpoint integrity mismatch')
         result_path = self.out / 'development_metrics.csv'
         if result_path.exists():
             record = json.loads((self.out / 'development_receipt.json').read_text())
-            if record['frozen_sha256'] != stable_hash(frozen):
+            if record['frozen_sha256'] != frozen_config_hash(frozen):
                 raise ValueError('Existing development result belongs to another configuration; do not retune on it')
             print('REUSED frozen development evaluation; no new scoring/selection.', flush=True)
             return pd.read_csv(result_path)
@@ -566,7 +581,7 @@ class Member3Experiments:
             keys['prediction'] = predictions
             save_csv(self.out / f'{name}_development_predictions_ids.csv', keys)
         save_csv(result_path, pd.DataFrame(rows))
-        save_json(self.out / 'development_receipt.json', {'frozen_sha256': stable_hash(frozen),
+        save_json(self.out / 'development_receipt.json', {'frozen_sha256': frozen_config_hash(frozen),
             'model_sha256': receipt['model_sha256'], 'no_development_tuning': True})
         return pd.DataFrame(rows)
 

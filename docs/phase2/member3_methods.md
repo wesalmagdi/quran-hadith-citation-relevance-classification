@@ -36,7 +36,9 @@ Oversampling duplicates only inner/outer training examples as applicable, using 
 
 After the CV protocol, the final representation and settings are selected on the original 3,996/961 question-disjoint internal split using the same two-stage rule. This is a separate model-selection table, not a replacement for nested CV. The chosen feature/config and epoch budget are written before fitting/scoring development. A fresh model is refitted on all 4,957 training-pool rows for exactly that budget, then saved with preprocessing/encoder feature configuration, training IDs, environment and an integrity receipt.
 
-The frozen JSON's `parameters` field is the original control parameter dictionary; `spec` contains selected overrides (hidden_units, alpha, custom stopping and oversampling). The implementation applies those overrides when constructing the actual MLP. Inference uses the saved fitted model itself.
+The frozen JSON's `phase1_base_parameters` field explicitly identifies the original Phase 1 control defaults; `spec` contains selected overrides (hidden_units, alpha, custom stopping and oversampling). For the original E7 checkpoint, `spec.hidden_units=32` and `spec.alpha=0.01` are the selected values. The implementation applies these overrides when constructing the actual MLP. Inference uses the saved fitted model itself.
+
+Older saved checkpoints used the label `parameters` for the same Phase 1 defaults. The frozen-config receipt hash canonicalizes that field name only, accepting either schema without changing the trained weights or rescoring. Parameter values and selected settings remain integrity-protected. Historical model binaries, predictions, scores and follow-up provenance hashes are retained as originally recorded.
 
 Only then is development loaded for final scoring. The selected E7 model, the original lexical E1 control, an original-settings semantic control on the selected representation, and B0 are assessed once. Existing final results are reused, and incompatible frozen identities are rejected. Development was examined in Phase 1, so no blind-test claim is made and no iterative retuning is performed from its scores.
 
