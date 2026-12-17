@@ -1,0 +1,28 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scipy": "1.17.0",
+  "scikit_learn": "1.5.2",
+  "processor": "",
+  "machine": "x86_64",
+  "threads": 2,
+  "device": "CPU",
+  "identity": "e577ecea195da9f607b7f83f46b3b1e7466a0a14fcb75415172be105d1f8c092",
+  "base_commit": "7ce35106c8467e9b663fc2198268ca457d2fb21e",
+  "encoder": {
+    "model": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "embedding_dim": 768,
+    "max_length": 512,
+    "prefix": "query: ",
+    "pooling": "mean",
+    "normalize_embeddings": true,
+    "frozen": true,
+    "batch_size": 8,
+    "dtype": "float32"
+  },
+  "folds_sha256": "8ddd1a130bcdf447632c78aed40bf72db3b54e49e1e5c816fe7dcd188c29fa18",
+  "embedding_regeneration": false,
+  "learned_feature_scaling": false
+}

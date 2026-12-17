@@ -1,0 +1,38 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scipy": "1.17.0",
+  "scikit_learn": "1.5.2",
+  "processor": "",
+  "machine": "x86_64",
+  "threads": 2,
+  "device": "CPU",
+  "identity": "8d32d63114d74cd6144d704c577a95a26f241224a1d53272f0912136d6d23f7b",
+  "base_commit": "7ce35106c8467e9b663fc2198268ca457d2fb21e",
+  "encoder": {
+    "model": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "embedding_dim": 768,
+    "max_length": 512,
+    "prefix": "query: ",
+    "pooling": "mean",
+    "normalize_embeddings": true,
+    "frozen": true,
+    "batch_size": 8,
+    "dtype": "float32"
+  },
+  "folds_sha256": "8ddd1a130bcdf447632c78aed40bf72db3b54e49e1e5c816fe7dcd188c29fa18",
+  "embedding_regeneration": false,
+  "learned_feature_scaling": false,
+  "parent_files_sha256": {
+    "frozen_config.json": "c04ada5d04fd3cc77e6b6d12a028be5aa1f245e2a0f21e69cee1094e6dd9662e",
+    "nested_decisions.json": "cbb7a453bd8b15a0692f25c9f6d977b06f8b97e188caa94c2cdcf8ff0ae92aa4",
+    "optimized_fold_metrics.csv": "394fdd669f1e58f2d32251cfc7a9bf3c9b03bce992e86d285572865fbc55b562",
+    "environment.json": "051f610fd77fc2adbb1e21b37c5955973a668c4344823fb18caf40a7b0b78543"
+  },
+  "study": "Follow-up after inspecting original CV/development results",
+  "development_loaded": false,
+  "development_scored": false,
+  "comparison_scope": "L2/stopping only; parent representations retained"
+}

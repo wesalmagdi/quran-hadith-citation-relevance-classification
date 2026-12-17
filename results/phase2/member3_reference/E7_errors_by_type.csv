@@ -1,0 +1,7 @@
+experiment,span_type,error,count
+E7,Ayah,correct,107
+E7,Ayah,false_negative,21
+E7,Ayah,false_positive,30
+E7,matn,correct,74
+E7,matn,false_negative,27
+E7,matn,false_positive,23

@@ -1,0 +1,43 @@
+{
+  "identity": "8d32d63114d74cd6144d704c577a95a26f241224a1d53272f0912136d6d23f7b",
+  "representation": [
+    "P0",
+    "F"
+  ],
+  "spec": {
+    "hidden_units": 32,
+    "alpha": 0.1,
+    "group_stop": false,
+    "oversample": false
+  },
+  "selected_candidate": "U1",
+  "epoch_budget": 200,
+  "internal_macro_f1": 0.7098277582313711,
+  "internal_official_question_f1": 0.873115,
+  "parent_internal_macro_f1_current_runtime": 0.6819773927270023,
+  "internal_macro_f1_change": 0.027850365504368813,
+  "development_used_for_selection": false,
+  "development_scored": false,
+  "parent_result_files_sha256": {
+    "frozen_config.json": "c04ada5d04fd3cc77e6b6d12a028be5aa1f245e2a0f21e69cee1094e6dd9662e",
+    "nested_decisions.json": "cbb7a453bd8b15a0692f25c9f6d977b06f8b97e188caa94c2cdcf8ff0ae92aa4",
+    "optimized_fold_metrics.csv": "394fdd669f1e58f2d32251cfc7a9bf3c9b03bce992e86d285572865fbc55b562",
+    "environment.json": "051f610fd77fc2adbb1e21b37c5955973a668c4344823fb18caf40a7b0b78543"
+  },
+  "selection_metric": "original question-disjoint internal validation Macro-F1",
+  "encoder": {
+    "model": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "embedding_dim": 768,
+    "max_length": 512,
+    "prefix": "query: ",
+    "pooling": "mean",
+    "normalize_embeddings": true,
+    "frozen": true,
+    "batch_size": 8,
+    "dtype": "float32"
+  },
+  "seed": 7,
+  "refit_procedure": "all 4957 training-pool rows; exact internally selected epoch budget",
+  "study_limit": "Further model development after original CV/development inspection"
+}

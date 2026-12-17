@@ -60,7 +60,7 @@ def _check_reference(rows, reference):
     return gold[KEY]
 
 
-def evaluate(rows, predictions, reference, run_id, *, output_dir=None, scorer_path=None):
+def evaluate(rows, predictions, reference, run_id, *, output_dir=None, scorer_path=None, quiet=False):
     """Compute ordinary and official scores; write scorer artifacts per run.
 
     Predictions must be in the same positional order as rows. Use a distinct
@@ -87,8 +87,14 @@ def evaluate(rows, predictions, reference, run_id, *, output_dir=None, scorer_pa
     submission.to_csv(prediction_path, sep="\t", index=False, encoding="utf-8")
     # Never accidentally read a stale score from a previous run.
     score_path.unlink(missing_ok=True)
-    subprocess.run([sys.executable, str(scorer), "--ref", str(reference),
-                    "--pred", str(prediction_path), "--output", str(run_dir)], check=True)
+    command = [sys.executable, str(scorer), "--ref", str(reference),
+               "--pred", str(prediction_path), "--output", str(run_dir)]
+    if quiet:
+        # Optional logging for long CV runs; scoring and defaults stay unchanged.
+        with (run_dir / "scorer.log").open("w", encoding="utf-8") as log:
+            subprocess.run(command, check=True, stdout=log, stderr=subprocess.STDOUT)
+    else:
+        subprocess.run(command, check=True)
     official = json.loads(score_path.read_text(encoding="utf-8"))
     score = float(official["Macro-averaged F1"])
     if not np.isfinite(score) or not 0 <= score <= 1:

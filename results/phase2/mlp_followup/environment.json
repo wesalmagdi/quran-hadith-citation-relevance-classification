@@ -1,0 +1,38 @@
+{
+  "python": "3.12.6",
+  "numpy": "2.2.6",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit_learn": "1.5.2",
+  "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "machine": "AMD64",
+  "threads": 2,
+  "device": "CPU",
+  "identity": "415a98db532b63b63e7eb76c2211ddf0fb9eebf617238622831a8d3656f65879",
+  "base_commit": "7ce35106c8467e9b663fc2198268ca457d2fb21e",
+  "encoder": {
+    "model": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "embedding_dim": 768,
+    "max_length": 512,
+    "prefix": "query: ",
+    "pooling": "mean",
+    "normalize_embeddings": true,
+    "frozen": true,
+    "batch_size": 8,
+    "dtype": "float32"
+  },
+  "folds_sha256": "8ddd1a130bcdf447632c78aed40bf72db3b54e49e1e5c816fe7dcd188c29fa18",
+  "embedding_regeneration": false,
+  "learned_feature_scaling": false,
+  "parent_files_sha256": {
+    "frozen_config.json": "03f695b4ec61068fa3382d3ebab897e9dcf383b104f18148031c9994c02153db",
+    "nested_decisions.json": "a0ea9110f3db3ff2d0bf0f53afc7bf5a9468d56aaecad3ad342b9c64e1af6431",
+    "optimized_fold_metrics.csv": "5aa9d70953d257e6e00218c826e86012f393417f465564bd75f3cf97fe0ff170",
+    "environment.json": "77d72c289dee1c9c4e16e2ec0bb945cdaa8062ec583dc1360f95951b41c84a1c"
+  },
+  "study": "Follow-up after inspecting original CV/development results",
+  "development_loaded": false,
+  "development_scored": false,
+  "comparison_scope": "L2/stopping only; parent representations retained"
+}

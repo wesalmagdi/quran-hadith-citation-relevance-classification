@@ -1,0 +1,53 @@
+[
+  {
+    "fold": 1,
+    "representation": [
+      "P0",
+      "F"
+    ],
+    "selected_candidate": "U3",
+    "spec": {
+      "hidden_units": 32,
+      "alpha": 0.01,
+      "group_stop": true,
+      "oversample": false
+    },
+    "epoch_budget": 43,
+    "outer_labels_used_for_selection": false,
+    "parent_inner_indices_reused": true
+  },
+  {
+    "fold": 2,
+    "representation": [
+      "P1",
+      "F"
+    ],
+    "selected_candidate": "U0",
+    "spec": {
+      "hidden_units": 32,
+      "alpha": 0.001,
+      "group_stop": false,
+      "oversample": false
+    },
+    "epoch_budget": 200,
+    "outer_labels_used_for_selection": false,
+    "parent_inner_indices_reused": true
+  },
+  {
+    "fold": 3,
+    "representation": [
+      "P0",
+      "F"
+    ],
+    "selected_candidate": "U1",
+    "spec": {
+      "hidden_units": 32,
+      "alpha": 0.1,
+      "group_stop": false,
+      "oversample": false
+    },
+    "epoch_budget": 200,
+    "outer_labels_used_for_selection": false,
+    "parent_inner_indices_reused": true
+  }
+]

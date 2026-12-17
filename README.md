@@ -4,6 +4,14 @@ Course project (Phase 1) on **IslamicEval 2026, Subtask 4**: given an Arabic que
 
 We compare five classical models (Logistic Regression, Multinomial Naive Bayes, small MLP, Linear SVM, Random Forest) on three feature versions (A/B/C). See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the full plan.
 
+## Current Phase 2 — Member 3
+
+The current scope is the [final MLP + semantic representations plan](NLP_Phase_2_Final_MLP_Plan.md).
+Members 1 and 2 have completed the frozen folds, preprocessing and E5 feature handoff.
+Follow [Member 3's run guide](docs/phase2/member3_run_guide.md) for E1–E7, the notebook,
+precomputed features, trained checkpoint and results. No embedding regeneration is needed.
+The original Phase 1 instructions and results below remain historical references.
+
 ## Dataset
 
 [IslamicEval 2026](https://github.com/Watheq9/IslamicEval2026), CC BY-NC 4.0, research use only. Raw data is **not** committed; see [data/README.md](data/README.md) for which files to place in `data/raw/`. This is a research classifier, not a source of religious guidance.
