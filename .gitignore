@@ -17,6 +17,7 @@ results/mlp_baseline/train_reference.tsv
 __pycache__/
 *.py[cod]
 .venv/
+.venv-member3/
 venv/
 env/
 .pytest_cache/

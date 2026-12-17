@@ -1,0 +1,60 @@
+{
+  "base_commit": "7ce35106c8467e9b663fc2198268ca457d2fb21e",
+  "identity": "e577ecea195da9f607b7f83f46b3b1e7466a0a14fcb75415172be105d1f8c092",
+  "representation": [
+    "P0",
+    "F"
+  ],
+  "spec": {
+    "hidden_units": 32,
+    "alpha": 0.01,
+    "group_stop": false,
+    "oversample": false
+  },
+  "epoch_budget": 200,
+  "seed": 7,
+  "selection_metric": "Macro-F1 on original 3996/961 question-disjoint internal split",
+  "internal_macro_f1": 0.6819773927270023,
+  "internal_official_question_f1": 0.842396,
+  "development_used_for_selection": false,
+  "refit_procedure": "Fresh MLP on all 4957 retained rows, exact internally selected epoch budget",
+  "parameters": {
+    "activation": "relu",
+    "alpha": 0.0001,
+    "batch_size": 128,
+    "beta_1": 0.9,
+    "beta_2": 0.999,
+    "early_stopping": false,
+    "epsilon": 1e-08,
+    "hidden_layer_sizes": [
+      64
+    ],
+    "learning_rate": "constant",
+    "learning_rate_init": 0.001,
+    "max_fun": 15000,
+    "max_iter": 200,
+    "momentum": 0.9,
+    "n_iter_no_change": 10,
+    "nesterovs_momentum": true,
+    "power_t": 0.5,
+    "random_state": 7,
+    "shuffle": true,
+    "solver": "adam",
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": false,
+    "warm_start": false
+  },
+  "encoder": {
+    "model": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "embedding_dim": 768,
+    "max_length": 512,
+    "prefix": "query: ",
+    "pooling": "mean",
+    "normalize_embeddings": true,
+    "frozen": true,
+    "batch_size": 8,
+    "dtype": "float32"
+  }
+}
