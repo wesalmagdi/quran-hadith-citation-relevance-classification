@@ -1,6 +1,6 @@
 """Member 4 (Phase 2): helpers for the AraT5v2 relevance classifier.
 
-Kept free of torch/transformers imports so the input logic can be tested
+Kept free of torch/transformers imports so the input and selection logic can be tested
 on any machine. Training and scoring live in notebooks/phase2_arat5.ipynb.
 """
 
@@ -71,3 +71,36 @@ def truncate_context(question, citation, context, template, tokenizer, max_token
     words = citation.split()
     n = largest(words, lambda k: length(" ".join(words[:k]), "") <= max_tokens)
     return build_input(question, " ".join(words[:n]), "", template), "citation"
+
+
+def class_weights(labels, mode="none"):
+    """Loss weight per class: None for "none"; n / (2 * n_class) for "balanced" (as sklearn)."""
+    if mode in (None, "none"):
+        return None
+    if mode != "balanced":
+        raise ValueError(f"unknown class weighting: {mode!r}")
+    labels = pd.Series(labels).astype(int)
+    counts = labels.value_counts()
+    if set(counts.index) != {0, 1}:
+        raise ValueError("balanced weights need both classes in the training labels")
+    return {label: len(labels) / (2 * int(counts[label])) for label in (0, 1)}
+
+
+def select_setting(history: pd.DataFrame):
+    """Average the per-seed validation results for each (learning_rate, epoch) and pick the best.
+
+    Best = highest mean val macro-F1; ties go to the smaller learning rate, then the earlier epoch.
+    Returns (summary table, best row).
+    """
+    summary = (history.groupby(["learning_rate", "epoch"], as_index=False)
+               .agg(seeds=("seed", "nunique"),
+                    val_macro_f1_mean=("val_macro_f1", "mean"),
+                    val_macro_f1_std=("val_macro_f1", "std"),
+                    val_macro_f1_min=("val_macro_f1", "min"),
+                    val_official_question_f1_mean=("val_official_question_f1", "mean"),
+                    train_macro_f1_mean=("train_macro_f1", "mean"),
+                    gap_mean=("gap", "mean")))
+    summary["val_macro_f1_std"] = summary["val_macro_f1_std"].fillna(0.0)
+    best = summary.sort_values(["val_macro_f1_mean", "learning_rate", "epoch"],
+                               ascending=[False, True, True]).iloc[0]
+    return summary, best

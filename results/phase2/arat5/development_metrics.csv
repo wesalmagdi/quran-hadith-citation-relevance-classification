@@ -1,0 +1,2 @@
+model,run_id,split,learning_rate,epochs,seed,train_rows,dev_rows,fit_seconds,predict_seconds,accuracy,macro_f1,precision_0,recall_0,f1-score_0,support_0,precision_1,recall_1,f1-score_1,support_1,balanced_accuracy,confusion_matrix,official_question_f1
+AraT5v2,arat5_final_dev,previously examined development,5e-05,1,7,4957,282,455.18093477499997,10.150492936999854,0.5,0.4771116342069619,0.47619047619047616,0.7633587786259542,0.5865102639296188,131.0,0.5694444444444444,0.271523178807947,0.36771300448430494,151.0,0.5174409787169506,"[[100, 31], [110, 41]]",0.365916
