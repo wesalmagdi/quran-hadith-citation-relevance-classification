@@ -1,0 +1,47 @@
+{
+    "seed": 7,
+    "text_variant": "P1",
+    "model": {
+        "name": "UBC-NLP/AraT5v2-base-1024",
+        "revision": "3c74d91ba69456bf63c4657e37b0af39faecb26d",
+        "fine_tuning": "full"
+    },
+    "input": {
+        "template": "السؤال: {question}\nالاستشهاد: {citation}\nالسياق: {context}",
+        "max_input_tokens": 512,
+        "truncate_first": "context"
+    },
+    "labels": {
+        "0": "0",
+        "1": "1"
+    },
+    "training": {
+        "learning_rates": [
+            3e-05,
+            5e-05
+        ],
+        "max_epochs": 3,
+        "batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "eval_batch_size": 16,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "gradient_checkpointing": false,
+        "precision": "fp32"
+    },
+    "pilot": {
+        "train_rows": 300,
+        "epochs": 1
+    },
+    "selection": {
+        "split": "original 3996/961 question-disjoint internal split",
+        "metric": "macro_f1",
+        "choose": "learning rate and epoch count with the best validation macro-F1; ties go to the smaller learning rate, then the earlier epoch"
+    },
+    "output_dir": "results/phase2/arat5",
+    "checkpoint_dir": "artifacts/phase2/arat5",
+    "final": {
+        "refit_rows": "train + val (4957)",
+        "development": "previously examined development (282), scored once"
+    }
+}

@@ -8,3 +8,7 @@ jupyter>=1.0
 ipykernel>=6.29
 pytest>=8.0
 requests>=2.31
+torch
+transformers>=4.57,<5
+sentencepiece
+accelerate
