@@ -1,0 +1,10 @@
+{
+  "records": 4957,
+  "unique_questions": 387,
+  "mean_records_per_question": 12.808785529715763,
+  "median_records_per_question": 12.0,
+  "max_records_per_question": 40,
+  "all_positive_questions": 96,
+  "all_negative_questions": 8,
+  "mixed_label_questions": 283
+}
