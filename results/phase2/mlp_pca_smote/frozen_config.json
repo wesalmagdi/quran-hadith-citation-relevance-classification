@@ -1,0 +1,11 @@
+{
+  "condition": "F4-ROS",
+  "spec": "h32_a0.1_es1_ros0",
+  "epoch_budget": 27,
+  "inner_macro_f1_mean": 0.7103918123478935,
+  "selection_metric": "Mean Macro-F1 of the same condition/spec across three frozen inner validation splits",
+  "epoch_selection": "Median best epoch across the three inner splits",
+  "development_used_for_selection": false,
+  "outer_used_for_selection": false,
+  "study_limit": "Follow-up after prior CV/development inspection; not an untouched test estimate"
+}

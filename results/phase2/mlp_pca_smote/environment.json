@@ -1,0 +1,129 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scipy": "1.17.0",
+  "scikit_learn": "1.5.2",
+  "imbalanced_learn": "0.14.2",
+  "threads": 2,
+  "workers": 3,
+  "base_commit": "14c726f",
+  "folds_sha256": "8ddd1a130bcdf447632c78aed40bf72db3b54e49e1e5c816fe7dcd188c29fa18",
+  "parent_decisions_sha256": "a0ea9110f3db3ff2d0bf0f53afc7bf5a9468d56aaecad3ad342b9c64e1af6431",
+  "pca_manifest_sha256": "9285a8eafa96c6096363a783bda31ccfabb362e945a8862cfbc00ccd5dddc684",
+  "smote_manifest_sha256": "75ea2d8aa87a6687ed36b9dc304efcae1e4c5826789c6bdc5a7525255704ec74",
+  "scorer_sha256": "9e0cb15502a3b723c617fc958e9045b0ded44b815d9112739d824a9546979e66",
+  "config": {
+    "seed": 7,
+    "threads": 2,
+    "outer_folds": [
+      1,
+      2,
+      3
+    ],
+    "inner_validation_fraction": 0.2,
+    "max_epochs": 200,
+    "early_stopping_min_epochs": 20,
+    "early_stopping_patience": 10,
+    "early_stopping_min_delta": 0.0001,
+    "candidate_hyperparameters": [
+      {
+        "hidden_units": 32,
+        "alpha": 0.01
+      },
+      {
+        "hidden_units": 32,
+        "alpha": 0.1
+      },
+      {
+        "hidden_units": 16,
+        "alpha": 0.1
+      }
+    ],
+    "feature_root": "artifacts/phase2/features",
+    "pca_root": "artifacts/phase2/pca",
+    "augmentation_root": "artifacts/phase2/augmentation",
+    "folds_path": "results/mlp_baseline/grouped_folds.csv",
+    "parent_decisions_path": "results/phase2/member3_reference/nested_decisions.json",
+    "results_directory": "results/phase2/mlp_pca_smote",
+    "artifact_directory": "artifacts/phase2/member3_mlp_pca_smote"
+  },
+  "conditions": [
+    {
+      "feature": "F0",
+      "augmentation": "none",
+      "variant": "P1"
+    },
+    {
+      "feature": "F0",
+      "augmentation": "ros",
+      "variant": "P1"
+    },
+    {
+      "feature": "F1",
+      "augmentation": "none",
+      "variant": "P1"
+    },
+    {
+      "feature": "F1",
+      "augmentation": "smote",
+      "variant": "P1"
+    },
+    {
+      "feature": "F1",
+      "augmentation": "ros",
+      "variant": "P1"
+    },
+    {
+      "feature": "F2",
+      "augmentation": "none",
+      "variant": "P1"
+    },
+    {
+      "feature": "F2",
+      "augmentation": "smote",
+      "variant": "P1"
+    },
+    {
+      "feature": "F2",
+      "augmentation": "ros",
+      "variant": "P1"
+    },
+    {
+      "feature": "F3",
+      "augmentation": "none",
+      "variant": "P1"
+    },
+    {
+      "feature": "F3",
+      "augmentation": "smote",
+      "variant": "P1"
+    },
+    {
+      "feature": "F3",
+      "augmentation": "ros",
+      "variant": "P1"
+    },
+    {
+      "feature": "F4",
+      "augmentation": "none",
+      "variant": "P1"
+    },
+    {
+      "feature": "F4",
+      "augmentation": "smote",
+      "variant": "P1"
+    },
+    {
+      "feature": "F4",
+      "augmentation": "ros",
+      "variant": "P1"
+    },
+    {
+      "feature": "F0",
+      "augmentation": "none",
+      "variant": "P0"
+    }
+  ],
+  "development_not_used_for_selection": true
+}

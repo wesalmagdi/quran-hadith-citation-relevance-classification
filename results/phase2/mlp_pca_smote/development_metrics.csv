@@ -1,0 +1,2 @@
+condition,partition,rows,accuracy,macro_f1,precision_0,recall_0,f1-score_0,support_0,precision_1,recall_1,f1-score_1,support_1,balanced_accuracy,confusion_matrix,official_question_f1
+F4-ROS,previously examined development,282,0.5709219858156028,0.5607080785323463,0.5257731958762887,0.7786259541984732,0.6276923076923077,131.0,0.6704545454545454,0.39072847682119205,0.49372384937238495,151.0,0.5846772155098326,"[[102, 29], [92, 59]]",0.461111
