@@ -2,7 +2,8 @@
 import pandas as pd
 import pytest
 
-from src.phase2_arat5 import ROOT, build_input, class_weights, load_config, select_setting, truncate_context
+from src.phase2_arat5 import (ROOT, build_input, class_weights, format_balanced_weights, has_markdown, load_config,
+                              select_setting, strip_formatting, truncate_context)
 
 
 class WordTokenizer:
@@ -102,3 +103,21 @@ def test_weighted_loss_with_unit_weights_matches_the_model_loss():
     assert weighted_loss(out.logits, targets, torch.ones(3)).item() == pytest.approx(out.loss.item(), rel=1e-5)
     doubled = weighted_loss(out.logits, targets, torch.full((3,), 2.0)).item()
     assert doubled == pytest.approx(2 * out.loss.item(), rel=1e-5)
+
+
+def test_strip_formatting_keeps_words_and_diacritics_only():
+    assert strip_formatting("### 1. **قَالَ** ﴿اللَّهُ﴾: «نعم»!") == "قَالَ اللَّهُ نعم"
+    assert strip_formatting("**") == ""
+
+
+def test_format_balanced_weights_give_four_equal_groups():
+    labels, markdown = [1] * 6 + [1] * 2 + [0] * 1 + [0] * 3, [True] * 6 + [False] * 2 + [True] + [False] * 3
+    weights = pd.Series(format_balanced_weights(labels, markdown))
+    totals = weights.groupby([labels, markdown]).sum()
+    assert totals.tolist() == pytest.approx([3.0] * 4)
+    with pytest.raises(ValueError):
+        format_balanced_weights([1, 0], [True, True])
+
+
+def test_has_markdown():
+    assert has_markdown(["**نص**", "### عنوان", "﴿آية﴾", "نص عادي (البقرة: 2)"]).tolist() == [True, True, True, False]

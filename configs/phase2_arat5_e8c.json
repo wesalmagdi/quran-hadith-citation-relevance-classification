@@ -1,0 +1,37 @@
+{
+    "experiment": "E8c",
+    "seed": 7,
+    "text_variant": "P1",
+    "strip_formatting": true,
+    "model": {
+        "name": "UBC-NLP/AraT5v2-base-1024",
+        "revision": "3c74d91ba69456bf63c4657e37b0af39faecb26d",
+        "fine_tuning": "full"
+    },
+    "input": {
+        "template": "السؤال: {question}\nالاستشهاد: {citation}\nالسياق: {context}",
+        "max_input_tokens": 512,
+        "truncate_first": "context"
+    },
+    "labels": {
+        "0": "0",
+        "1": "1"
+    },
+    "training": {
+        "learning_rate": 3e-05,
+        "max_epochs": 3,
+        "batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "eval_batch_size": 16,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "weighting": "label x format balanced"
+    },
+    "selection": {
+        "split": "original 3996/961 question-disjoint internal split",
+        "metric": "mean of macro-F1 on rows with markdown and macro-F1 on rows without; ties go to the earlier epoch",
+        "motivation": "follow-up designed after E8/E8b development results: the formatting shortcut was found by error analysis that included development"
+    },
+    "output_dir": "results/phase2/arat5_e8c",
+    "checkpoint_dir": "artifacts/phase2/arat5_e8c"
+}

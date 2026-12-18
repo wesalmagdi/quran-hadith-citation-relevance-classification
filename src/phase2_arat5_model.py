@@ -58,15 +58,23 @@ def weighted_loss(logits, targets, weights):
 
 
 def train_epoch(model, tokenizer, texts, labels, label_ids, optimizer, scheduler, *,
-                batch_size, accumulation, max_tokens, device, generator, class_weights=None):
+                batch_size, accumulation, max_tokens, device, generator, class_weights=None,
+                row_weights=None):
     """One pass over the training rows. Returns the mean training loss.
 
     class_weights: None (plain loss) or {0: w0, 1: w1} for a class-weighted loss.
+    row_weights: one weight per training row; use instead of class_weights.
     """
     model.train()
     targets = torch.tensor([label_ids[int(y)] for y in labels])
     if class_weights is not None:
-        row_weights = torch.tensor([class_weights[int(y)] for y in labels], dtype=torch.float32)
+        if row_weights is not None:
+            raise ValueError("pass class_weights or row_weights, not both")
+        row_weights = [class_weights[int(y)] for y in labels]
+    if row_weights is not None:
+        if len(row_weights) != len(texts):
+            raise ValueError("row_weights must have one weight per training row")
+        row_weights = torch.tensor(row_weights, dtype=torch.float32)
     total, steps = 0.0, 0
     optimizer.zero_grad()
     batches = list(_batches(len(texts), batch_size, True, generator))
@@ -74,7 +82,7 @@ def train_epoch(model, tokenizer, texts, labels, label_ids, optimizer, scheduler
         batch = _encode(tokenizer, [texts[i] for i in index], max_tokens, device)
         batch_targets = targets[index].to(device)
         out = model(**batch, labels=batch_targets)
-        if class_weights is None:
+        if row_weights is None:
             loss = out.loss
         else:
             loss = weighted_loss(out.logits, batch_targets, row_weights[index].to(device))
@@ -123,10 +131,10 @@ def gold_nll(logp_0, logp_1, labels):
 
 def fine_tune(model, tokenizer, texts, labels, label_ids, *, learning_rate, epochs, batch_size,
               accumulation, weight_decay, warmup_ratio, max_tokens, device, seed, class_weights=None,
-              on_epoch_end=None):
+              row_weights=None, on_epoch_end=None):
     """Fine-tune all weights with AdamW + linear warmup/decay.
 
-    class_weights: None or {0: w0, 1: w1} (see train_epoch).
+    class_weights / row_weights: optional loss weights (see train_epoch).
 
     on_epoch_end(epoch, train_loss, seconds) is called after every epoch
     (for train/validation scoring and the overfitting check).
@@ -147,7 +155,8 @@ def fine_tune(model, tokenizer, texts, labels, label_ids, *, learning_rate, epoc
         start = perf_counter()
         loss = train_epoch(model, tokenizer, texts, labels, label_ids, optimizer, scheduler,
                            batch_size=batch_size, accumulation=accumulation, max_tokens=max_tokens,
-                           device=device, generator=generator, class_weights=class_weights)
+                           device=device, generator=generator, class_weights=class_weights,
+                           row_weights=row_weights)
         if on_epoch_end is not None:
             on_epoch_end(epoch, loss, perf_counter() - start)
     return model
