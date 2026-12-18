@@ -1,0 +1,9 @@
+variant,representation,duplicate_groups,rows_in_duplicate_groups,redundant_rows,conflicting_groups,rows_in_conflicting_groups,cross_fold_duplicate_groups,rows_in_cross_fold_groups
+raw,full_input,0,0,0,0,0,0,0
+raw,question_citation,212,466,254,2,4,0,0
+P0,full_input,0,0,0,0,0,0,0
+P0,question_citation,448,1014,566,7,15,0,0
+P0,citation_only,721,2748,2027,200,1069,486,2201
+P1,full_input,0,0,0,0,0,0,0
+P1,question_citation,248,548,300,2,4,0,0
+P1,citation_only,620,2042,1422,140,605,435,1617
