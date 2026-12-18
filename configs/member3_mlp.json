@@ -1,0 +1,18 @@
+{
+  "seed": 7,
+  "outer_folds": [1, 2, 3],
+  "inner_validation_fraction": 0.2,
+  "early_stopping_patience": 5,
+  "early_stopping_min_delta": 0.0001,
+  "max_epochs": 200,
+  "threads": 2,
+  "semantic_candidates": [["P1", "D"], ["P1", "E"], ["P1", "F"], ["P0", "F"]],
+  "hidden_units": [32, 64],
+  "alpha": [0.001, 0.01],
+  "early_stopping": [false, true],
+  "include_training_only_oversampling": true,
+  "feature_root": "artifacts/phase2/features",
+  "folds_path": "results/mlp_baseline/grouped_folds.csv",
+  "results_directory": "results/phase2/mlp",
+  "artifact_directory": "artifacts/phase2/member3_mlp"
+}

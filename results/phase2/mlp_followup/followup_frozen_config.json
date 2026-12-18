@@ -1,0 +1,43 @@
+{
+  "identity": "415a98db532b63b63e7eb76c2211ddf0fb9eebf617238622831a8d3656f65879",
+  "representation": [
+    "P0",
+    "F"
+  ],
+  "spec": {
+    "hidden_units": 32,
+    "alpha": 0.1,
+    "group_stop": false,
+    "oversample": false
+  },
+  "selected_candidate": "U1",
+  "epoch_budget": 200,
+  "internal_macro_f1": 0.7098277582313711,
+  "internal_official_question_f1": 0.873115,
+  "parent_internal_macro_f1_current_runtime": 0.6788368473237482,
+  "internal_macro_f1_change": 0.03099091090762296,
+  "development_used_for_selection": false,
+  "development_scored": false,
+  "parent_result_files_sha256": {
+    "frozen_config.json": "03f695b4ec61068fa3382d3ebab897e9dcf383b104f18148031c9994c02153db",
+    "nested_decisions.json": "a0ea9110f3db3ff2d0bf0f53afc7bf5a9468d56aaecad3ad342b9c64e1af6431",
+    "optimized_fold_metrics.csv": "5aa9d70953d257e6e00218c826e86012f393417f465564bd75f3cf97fe0ff170",
+    "environment.json": "77d72c289dee1c9c4e16e2ec0bb945cdaa8062ec583dc1360f95951b41c84a1c"
+  },
+  "selection_metric": "original question-disjoint internal validation Macro-F1",
+  "encoder": {
+    "model": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "embedding_dim": 768,
+    "max_length": 512,
+    "prefix": "query: ",
+    "pooling": "mean",
+    "normalize_embeddings": true,
+    "frozen": true,
+    "batch_size": 8,
+    "dtype": "float32"
+  },
+  "seed": 7,
+  "refit_procedure": "all 4957 training-pool rows; exact internally selected epoch budget",
+  "study_limit": "Further model development after original CV/development inspection"
+}

@@ -1,0 +1,7 @@
+experiment,span_type,error,count
+E7_fixed_semantic_control,Ayah,correct,104
+E7_fixed_semantic_control,Ayah,false_negative,22
+E7_fixed_semantic_control,Ayah,false_positive,32
+E7_fixed_semantic_control,matn,correct,76
+E7_fixed_semantic_control,matn,false_negative,26
+E7_fixed_semantic_control,matn,false_positive,22

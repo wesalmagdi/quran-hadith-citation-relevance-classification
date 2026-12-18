@@ -17,6 +17,7 @@ results/mlp_baseline/train_reference.tsv
 __pycache__/
 *.py[cod]
 .venv/
+.venv-member3/
 venv/
 env/
 .pytest_cache/
@@ -37,3 +38,8 @@ Thumbs.db
 
 # Phase 2 generated semantic artifacts
 /artifacts/phase2/
+
+# Phase 2 detailed dataset quality diagnostics
+/results/phase2/data_quality/*_duplicates.csv
+/results/phase2/data_quality/*_conflicts.csv
+/results/phase2/data_quality/question_distribution.csv

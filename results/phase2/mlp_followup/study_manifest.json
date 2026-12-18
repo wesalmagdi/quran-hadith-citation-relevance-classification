@@ -1,0 +1,58 @@
+{
+  "identity": "415a98db532b63b63e7eb76c2211ddf0fb9eebf617238622831a8d3656f65879",
+  "config": {
+    "seed": 7,
+    "outer_folds": [
+      1,
+      2,
+      3
+    ],
+    "inner_validation_fraction": 0.2,
+    "early_stopping_min_epochs": 20,
+    "early_stopping_patience": 10,
+    "early_stopping_min_delta": 0.0001,
+    "max_epochs": 200,
+    "threads": 2,
+    "semantic_candidates": [
+      [
+        "P1",
+        "D"
+      ],
+      [
+        "P1",
+        "E"
+      ],
+      [
+        "P1",
+        "F"
+      ],
+      [
+        "P0",
+        "F"
+      ]
+    ],
+    "stronger_alpha": [
+      0.1,
+      1.0
+    ],
+    "parent_results_directory": "results/phase2/member3_reference",
+    "feature_root": "artifacts/phase2/features",
+    "folds_path": "results/mlp_baseline/grouped_folds.csv",
+    "results_directory": "results/phase2/mlp_followup",
+    "artifact_directory": "artifacts/phase2/member3_mlp_followup"
+  },
+  "candidate_order": [
+    "U0: parent",
+    "U1: alpha 0.1",
+    "U2: alpha 1",
+    "U3: revised stopping",
+    "U4: alpha 0.1 + revised stopping",
+    "U5: alpha 1 + revised stopping"
+  ],
+  "selection_metric": "question-disjoint INNER validation Macro-F1",
+  "tie_rule": "first candidate; parent first",
+  "outer_scores_select_candidate": false,
+  "development_loaded": false,
+  "original_results_preserved": true,
+  "inference_limit": "Follow-up model-development estimates; protocol motivated by previously inspected results"
+}
