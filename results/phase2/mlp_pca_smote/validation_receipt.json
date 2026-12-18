@@ -1,0 +1,16 @@
+{
+  "original_handoff_sha256": "663d73942c7043d0503864ada74c310846f0b9d3b827092171c396d35e0355b2",
+  "pca_handoff_sha256": "9bb2b975a2f0bb18a4601f9adab3942935ad714ec5a94e6bb176ff726cc5fd17",
+  "smote_handoff_sha256": "d06bf977bc26c9312997487db0a18bb9fba8cba8d62c87cccdd0b03604eb83eb",
+  "verified_pca_smote_configurations": 24,
+  "baseline_tests_passed": 316,
+  "total_tests_passed": 327,
+  "inner_runs": 135,
+  "outer_refits": 45,
+  "final_development_rows": 282,
+  "checkpoint_reloaded_predictions_identical": true,
+  "notebook_cells_executed_in_process": 8,
+  "notebook_note": "Standard Jupyter kernel sockets were blocked in execution environment; analysis cells executed via in-process IPython and outputs embedded; notebook validated with nbformat.",
+  "selection_guard_note": "After training, added defensive checks for inner-only selection, duplicate candidates, valid metrics, and all three folds. Recomputed the frozen choice from saved inner rows and verified equality; checkpoint predictions identical.",
+  "notebook_validated": true
+}

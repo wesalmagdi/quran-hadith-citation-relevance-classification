@@ -1,0 +1,28 @@
+{
+  "checkpoint_sha256": "298ebc789d5732fab648a8f6c6a780c6ff4d0a20781ede79eee620d9325160d4",
+  "frozen_sha256": "3196a465f0dcc06e69b4aa07511990b9ab0e88b04772c33bb3114c3bb626029f",
+  "original_training_rows": 4957,
+  "training_rows_used": 6222,
+  "synthetic_rows": 0,
+  "duplicated_rows": 1265,
+  "dimensions": 64,
+  "pca_fit_transform_seconds": 2.940944197999954,
+  "fit_seconds": 0.3547452349999958,
+  "trainable_parameters": 2113,
+  "explained_variance": 0.45717015862464905,
+  "training_metrics": {
+    "accuracy": 0.8420415573935849,
+    "macro_f1": 0.7345941123484039,
+    "precision_0": 0.5130784708249497,
+    "recall_0": 0.630407911001236,
+    "f1-score_0": 0.5657237936772047,
+    "support_0": 809.0,
+    "precision_1": 0.9245521069896543,
+    "recall_1": 0.8833172613307618,
+    "f1-score_1": 0.903464431019603,
+    "support_1": 4148.0,
+    "balanced_accuracy": 0.756862586165999,
+    "confusion_matrix": "[[510, 299], [484, 3664]]",
+    "official_question_f1": 0.861003
+  }
+}

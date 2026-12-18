@@ -1,0 +1,22 @@
+{
+  "seed": 7,
+  "threads": 2,
+  "outer_folds": [1, 2, 3],
+  "inner_validation_fraction": 0.2,
+  "max_epochs": 200,
+  "early_stopping_min_epochs": 20,
+  "early_stopping_patience": 10,
+  "early_stopping_min_delta": 0.0001,
+  "candidate_hyperparameters": [
+    {"hidden_units": 32, "alpha": 0.01},
+    {"hidden_units": 32, "alpha": 0.1},
+    {"hidden_units": 16, "alpha": 0.1}
+  ],
+  "feature_root": "artifacts/phase2/features",
+  "pca_root": "artifacts/phase2/pca",
+  "augmentation_root": "artifacts/phase2/augmentation",
+  "folds_path": "results/mlp_baseline/grouped_folds.csv",
+  "parent_decisions_path": "results/phase2/member3_reference/nested_decisions.json",
+  "results_directory": "results/phase2/mlp_pca_smote",
+  "artifact_directory": "artifacts/phase2/member3_mlp_pca_smote"
+}
