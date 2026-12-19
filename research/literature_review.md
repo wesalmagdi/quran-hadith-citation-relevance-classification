@@ -69,3 +69,18 @@ One entry per paper. Every member adds at least one entry and links it to their 
 | Reported results | The strongest MAP run achieved 59.48 MAP, 62.19 classification F1, and 66.15 accuracy on the paper's 0–100 scale. |
 | Limitations and relevance | The official test set contained medical questions. The task ranks candidate answers, whereas our task classifies citations. The scores use different data and evaluation protocols. |
 | What we adopt | Linear SVM and lexical similarity as practical baselines for Arabic text-pair relevance. |
+
+
+### AraT5v2 for Arabic citation relevance
+
+| Field | Entry |
+|---|---|
+| Citation | Nagoudi, E. M. B., Elmadany, A., and Abdul-Mageed, M. (2022). *AraT5: Text-to-Text Transformers for Arabic Language Generation*. ACL 2022, pp. 628–647. [Paper](https://aclanthology.org/2022.acl-long.47/). AraT5v2: Elmadany, A., Nagoudi, E. M. B., and Abdul-Mageed, M. (2023). *Octopus: A Multitask Model and Toolkit for Arabic Natural Language Generation*. ArabicNLP 2023, pp. 232–243. [Paper](https://aclanthology.org/2023.arabicnlp-1.20/) · [Model card](https://huggingface.co/UBC-NLP/AraT5v2-base-1024). |
+| Task and dataset | Tests whether Arabic-only T5 models beat the multilingual mT5. Introduces ARGEN, a benchmark of seven Arabic generation tasks (such as translation, summarization and question generation) built from 19 datasets, and also evaluates on ARLUE, an Arabic language understanding benchmark. |
+| Input | Arabic text in; the model writes its answer as text. |
+| Pre-training data | 70 GB of Modern Standard Arabic text and 178 GB of tweets, 29B tokens together. |
+| Models | AraT5, AraT5-MSA and AraT5-TW, encoder–decoder models with the T5-Base architecture (12 encoder and 12 decoder layers, about 220 million parameters). AraT5v2-base-1024 is the newer version: more diverse data and a sequence length of 1,024 instead of 512. |
+| Reported results | The AraT5 models beat mT5 on 52 of 59 ARGEN test sets with about 49% less pre-training data, and set new best results on ARLUE. |
+| Limitations and relevance | The main evaluation is text generation, while our task is binary citation relevance, so the scores are not comparable with ours. It supports using a model pre-trained only on Arabic, and its text-to-text format can produce a label as text. |
+| What we adopt | `UBC-NLP/AraT5v2-base-1024`, fully fine-tuned to write `0` or `1` from the question, citation and context. We compare the likelihood of the two labels instead of generating free text. |
+| Added by | Member 4 |
