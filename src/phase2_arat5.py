@@ -5,8 +5,6 @@ on any machine. Training and scoring live in notebooks/phase2_arat5.ipynb.
 """
 
 import json
-import re
-import unicodedata
 from pathlib import Path
 
 import pandas as pd
@@ -106,23 +104,3 @@ def select_setting(history: pd.DataFrame):
     best = summary.sort_values(["val_macro_f1_mean", "learning_rate", "epoch"],
                                ascending=[False, True, True]).iloc[0]
     return summary, best
-
-
-def strip_formatting(text) -> str:
-    """Keep letters and diacritics only (E8c): drops markdown, brackets, punctuation, digits and emoji."""
-    kept = "".join(ch if unicodedata.category(ch)[0] in "LM" else " " for ch in str(text))
-    return re.sub(r"\s+", " ", kept).strip()
-
-
-def has_markdown(answers) -> pd.Series:
-    """True where the generated answer uses markdown or Quran brackets (a style marker, never a model input)."""
-    return pd.Series(answers).str.contains(r"\*\*|###|﴿", regex=True)
-
-
-def format_balanced_weights(labels, markdown) -> list:
-    """Row weights giving the four label x format groups the same total weight (mean weight 1)."""
-    groups = pd.Series([(int(y), bool(m)) for y, m in zip(labels, markdown, strict=True)])
-    counts = groups.value_counts()
-    if len(counts) != 4:
-        raise ValueError("need relevant and not-relevant rows both with and without markdown")
-    return [len(groups) / (4 * int(counts[group])) for group in groups]

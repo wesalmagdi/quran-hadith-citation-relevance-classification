@@ -1,6 +1,6 @@
 # Member 4 handoff to Member 5 — AraT5v2 (E8)
 
-Final model: **E8, run 3** (`notebooks/phase2_arat5.ipynb`, `configs/phase2_arat5.json`).
+Final model: **E8** (`notebooks/phase2_arat5.ipynb`, `configs/phase2_arat5.json`).
 
 ## Setup
 
@@ -23,7 +23,8 @@ Final model: **E8, run 3** (`notebooks/phase2_arat5.ipynb`, `configs/phase2_arat
 
 - Split used for selection: original 3,996 / 961 question-disjoint internal split.
 - Settings tried: learning rates 3e-5 and 5e-5, epochs 1 to 3. Chosen by validation macro-F1: 5e-5, 3 epochs. The final model was then retrained on all 4,957 train + val rows.
-- Development labels were not used for training, or to choose the learning rate or epochs. Run 3 was started after the development scores of earlier runs were known (see Other runs).
+- Development labels were not used for training, or to choose the learning rate or epochs.
+- **How to describe the result:** validation-selected, on *previously examined* development data. It is not a blind test: development was already examined in Phase 1 and in earlier exploratory AraT5v2 runs, which are not part of this handoff. Please keep this wording in the final report.
 
 ## Results
 
@@ -43,29 +44,21 @@ Confusion matrix rows are the true labels (0, 1). Development macro-F1 by type: 
 
 Files in `results/phase2/arat5/`: `development_metrics.csv`, `development_predictions_ids.csv`, `epoch_history.csv`, `selection_summary.csv`, `frozen_config.json`, `environment.json`, `errors_by_type.csv`, `input_length_audit.csv`, `train_vs_val.png`, `confusion_matrices.png`.
 
-### Other runs
-
-| Run | Setting chosen | Val macro-F1 | Dev macro-F1 | Dev official F1 |
-|---|---|---:|---:|---:|
-| E8 run 1 | 5e-5, 3 epochs | 0.717 | 0.613 | 0.583 |
-| E8 run 2 | 5e-5, 1 epoch | 0.696 | 0.477 | 0.366 |
-| **E8 run 3 (final)** | 5e-5, 3 epochs | **0.741** | **0.613** | **0.583** |
-| E8b: class-balanced loss, 3 seeds | 3e-5, 4 epochs | 0.720 | 0.352 | 0.271 |
-| E8c: formatting removed, label x formatting weights | 3e-5, 3 epochs | 0.617 | 0.526 | 0.502 |
-
-Runs 1 to 3 use the same settings. Run 3 has the highest validation macro-F1 of all runs. Runs 1 and 3 have identical final training losses (3.8028, 0.2187, 0.1643) and development scores, so count them as one reproduced result, not two independent ones. Files for the other runs are not in the results folder.
-
 ## Checkpoint
 
 Not in Git. The model and tokenizer (7 files, about 1.5 GB) are in the Output of Member 4's saved Kaggle notebook version, under `repo/artifacts/phase2/arat5/final`. Ask Member 4 for access to the notebook.
 
-To use it, load that folder with `AutoModelForSeq2SeqLM` and `AutoTokenizer`, then call `predict` from `src/phase2_arat5_model.py` on the dev inputs (sections 4 and 8 of the notebook show how they are built). The saved predictions are in `development_predictions_ids.csv`; use those for tables and error analysis. Reloading the checkpoint has not been tested.
+To use it, load that folder with `AutoModelForSeq2SeqLM` and `AutoTokenizer`, then call `predict` from `src/phase2_arat5_model.py` on the dev inputs (sections 4 and 8 of the notebook show how they are built). The saved predictions are in `development_predictions_ids.csv`; use those for tables and error analysis. To check the checkpoint, run `notebooks/phase2_arat5_checkpoint_check.ipynb`; it compares the reloaded model's 282 predictions with the saved file. **This check has not been run yet.**
 
 ## Notes for Member 5
 
 - Compare single-split results only with single-split tables, and fold means only with fold means.
 - Known limitations:
-  - Training is sensitive: the same settings gave 0.613 and 0.477 on development, depending on the number of epochs chosen. GPU training was not in deterministic mode.
-  - Development has only 282 rows. A bootstrap over questions gives run 3 a 95% range of about 0.53 to 0.69, so small gaps to other models are not conclusive.
+  - One seed, and GPU training was not deterministic. Repeating the same settings can select a different number of epochs and give a clearly different development score.
+  - Development has only 282 rows. A bootstrap over questions gives a 95% range of about 0.53 to 0.69, so small gaps to other models are not conclusive.
   - Validation is easier than development (0.741 against 0.613). In train and val, answers with markdown are mostly relevant (92% and 91%, against 53% and 56% without); in development this link almost disappears (55% against 53%). The models may partly rely on it.
-  - E8b, E8c and run 3 came after development scores were known, so development is not an untouched test set.
+  - Four train + val citations and one development citation were too long and had to be cut.
+  - When the last group of an epoch has fewer than 4 batches, its loss is still divided by 4, so that update is slightly smaller.
+  - `requirements.txt` gives version ranges. The exact versions used are in `environment.json` (Python 3.13.16, torch 2.11.0+cu130, transformers 4.57.6).
+
+Literature: see *AraT5v2 for Arabic citation relevance* in `research/literature_review.md`.
