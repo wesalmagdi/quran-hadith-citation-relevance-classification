@@ -1,0 +1,40 @@
+{
+  "experiment": "E8",
+  "model": "UBC-NLP/AraT5v2-base-1024",
+  "revision": "3c74d91ba69456bf63c4657e37b0af39faecb26d",
+  "fine_tuning": "full",
+  "text_variant": "P1",
+  "template": "السؤال: {question}\nالاستشهاد: {citation}\nالسياق: {context}",
+  "max_input_tokens": 512,
+  "labels": {
+    "0": "0",
+    "1": "1"
+  },
+  "prediction_rule": "larger log-likelihood of the two label sequences (token + EOS); with several seeds, the mean of logp1 - logp0 over the seed models is compared with 0",
+  "learning_rate": 5e-05,
+  "epochs": 3,
+  "batch_size": 4,
+  "gradient_accumulation_steps": 4,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "gradient_checkpointing": false,
+  "precision": "fp32",
+  "class_weighting": "none",
+  "deterministic": false,
+  "seed": 7,
+  "seeds": [
+    7
+  ],
+  "selection": {
+    "split": "original 3996/961 question-disjoint internal split",
+    "metric": "macro_f1",
+    "choose": "learning rate and epoch count with the best validation macro-F1; ties go to the smaller learning rate, then the earlier epoch"
+  },
+  "internal_val_macro_f1": 0.7411509332319295,
+  "internal_val_macro_f1_std_over_seeds": 0.0,
+  "internal_val_macro_f1_seed_ensemble": 0.7411509332319295,
+  "internal_val_official_question_f1": 0.867003,
+  "train_val_gap_at_selected_epoch": 0.03430978880928204,
+  "development_used_for_selection": false,
+  "smoke_test": false
+}

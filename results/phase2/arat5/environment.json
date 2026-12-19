@@ -1,0 +1,21 @@
+{
+  "experiment": "E8",
+  "config": "configs/phase2_arat5.json",
+  "seeds": [
+    7
+  ],
+  "deterministic": false,
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "4.57.6",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "kaggle": true,
+  "smoke_test": false,
+  "model": "UBC-NLP/AraT5v2-base-1024",
+  "revision": "3c74d91ba69456bf63c4657e37b0af39faecb26d",
+  "trainable_parameters": 367508736,
+  "selection_seconds": 3494.825681782,
+  "final_fit_seconds": 1459.0866504909995,
+  "checkpoints": "/kaggle/working/repo/artifacts/phase2/arat5"
+}
