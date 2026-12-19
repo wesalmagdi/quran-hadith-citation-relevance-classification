@@ -57,7 +57,7 @@ Runs 1 to 3 use the same settings. Run 3 has the highest validation macro-F1 of 
 
 ## Checkpoint
 
-Not in Git. The notebook saved the model on Kaggle in `/kaggle/working/repo/artifacts/phase2/arat5/final`. Whether it is still in the Output of the saved Kaggle version has not been checked.
+Not in Git. The model and tokenizer (7 files, about 1.5 GB) are in the Output of Member 4's saved Kaggle notebook version, under `repo/artifacts/phase2/arat5/final`. Ask Member 4 for access to the notebook.
 
 To use it, load that folder with `AutoModelForSeq2SeqLM` and `AutoTokenizer`, then call `predict` from `src/phase2_arat5_model.py` on the dev inputs (sections 4 and 8 of the notebook show how they are built). The saved predictions are in `development_predictions_ids.csv`; use those for tables and error analysis. Reloading the checkpoint has not been tested.
 
