@@ -1,33 +1,14 @@
-# Member 5 implementation — installation and run guide
+# Member 5 — local VS Code workflow
 
-Copy the ZIP contents into the root of your existing repository on feat/member5-arabert. No existing files are replaced. Members 1–3 must already be present. Member 4 outputs are needed only for final comparison.
+Run from repository root in PowerShell. Use Python 3.11 or 3.12 and a CUDA-enabled PyTorch build appropriate for your NVIDIA driver (https://pytorch.org/get-started/locally/). Install that build before `python -m pip install -r requirements-member5.txt`. Verify CUDA with `python -c "import torch; print(torch.__version__, torch.cuda.is_available()); print(torch.cuda.get_device_name(0))"`.
 
-## Local setup (PowerShell)
+Run `python -m pytest -q`, then `python src/download_data.py` and `python src/prepare_data.py` if data is not already prepared. Never rewrite frozen splits.
 
-```powershell
-git switch main
-git pull origin main
-git switch -c feat/member5-arabert
-# Extract the delivered ZIP into this repository root now.
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-member5.txt
-python -m pytest -q
-python src/download_data.py
-python src/prepare_data.py
-```
+Run `python -m src.member5_run pilot`, then `python -m src.member5_run select`. Selection runs six training runs (18 epochs): two baseline learning rates and four regularization variants. All use the same local precision, seed, splits and batch settings. Original Kaggle results are not in the supplied repository; preserve them separately if available. Do not mix hardware/precision runs as a controlled ablation. Selection writes epoch history and frozen configuration to results/phase2/arabert. Review them before `python -m src.member5_run final`. Final uses the selected dropout and weight decay, saves the checkpoint, verifies reload and evaluates development once. Do not run final if development has already been evaluated for this study without documenting that exposure.
 
-Do not rewrite the frozen splits. Commit only new source/config/docs/notebooks/tests, then push your branch. For Kaggle, enable GPU and internet; clone your feature branch into `/kaggle/working/repo` (use your own authenticated setup if private; never embed credentials). Open `notebooks/phase2_arabert.ipynb` and run cells in order. Alternatively use terminal commands from repo root:
+If pilot runs out of memory, set batch_size=1, accumulation=16, eval_batch_size=1 in configs/phase2_arabert.json before selection. FP16 and gradient checkpointing reduce memory but do not guarantee fit. Evaluation uses FP32. Do not change settings midway through selection. Interrupted selection is not resumable: archive partial results before restarting; never remove development guards to retune. Keep all results. Do not commit artifacts, raw data or virtual environments. After Member 4 merges, run `python -m src.member5_comparison`.
 
-```bash
-python -m src.member5_run pilot
-python -m src.member5_run select
-python -m src.member5_run final
-```
+The local run is a new experiment protocol; compare against its own baseline. GPU results are not guaranteed deterministic. Existing notebooks are historical; use terminal commands for this workflow.
 
-Pilot trains 300 rows and checks 100 validation rows. Inspect actual text changes and token audits. Full selection trains two learning rates for three epochs each, with train and validation inference every epoch. GPU runtime is unknown. If out of memory before final evaluation, lower batch size and increase accumulation in config to retain effective batch size 16; document the change. Do not change settings after looking at development. Selection freezes config and revision. Final refit saves model/tokenizer under artifacts/phase2/arabert/final and checks reload before opening development. A development-start marker blocks accidental reruns; if interrupted, investigate and document recovery using the same frozen checkpoint, not new tuning.
-
-Save Kaggle output version and copy `results/phase2/arabert/` back into your repository. Keep checkpoint outside Git and provide a team-accessible storage link. Do not commit raw data, scorer submissions containing source text, or notebook outputs containing raw examples. After Member 4 merges, integrate latest main and run `python -m src.member5_comparison` or comparison notebook. It requires complete E9 results and Member 3/4 saved outputs. It independently re-scores aligned development predictions and generates common validation, separate MLP CV, paired predictions, error counts and a chart. Review generated results and write qualitative discussion; the methods document is not a completed empirical report.
-
-## Verification status
-330 tests passed, 5 skipped against the uploaded branch snapshot (including six new test cases). GPU training, real tokenizer/preprocessor, official scorer on actual data and checkpoint reload have not been executed here because model dependencies and raw data are absent. Live main not inspected. No performance numbers fabricated.
+## Completed run and handoff
+Training and development scoring are complete. Do not rerun pilot/select/final for submission. Use `python -m pytest -q` and `python -m src.member5_comparison` only if verifying the existing comparison. Local audit: 347 tests passed, all six model exports aligned on 282 IDs each. See [methods](docs/phase2/member5_arabert_methods.md), [final comparative study](docs/phase2/final_comparative_study.md), and [qualitative analysis](docs/phase2/qualitative_error_analysis.md). Keep checkpoint and raw-text samples private under artifacts; do not commit backup ZIPs. Member 4 checkpoint reload and team-level report/presentation assembly remain owner/team tasks.
