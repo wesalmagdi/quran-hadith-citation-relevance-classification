@@ -5,10 +5,13 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import DataCollatorWithPadding, get_linear_schedule_with_warmup, set_seed, AutoModelForSequenceClassification
 
-def new_model(name, revision, seed, device):
+def new_model(name, revision, seed, device, cfg=None):
+    cfg = cfg or {}
     set_seed(seed)
-    model=AutoModelForSequenceClassification.from_pretrained(name,revision=revision,num_labels=2).to(device)
+    model=AutoModelForSequenceClassification.from_pretrained(name,revision=revision,num_labels=2, **{k: cfg[k] for k in ("hidden_dropout_prob", "classifier_dropout") if k in cfg}).to(device)
     for p in model.parameters(): p.requires_grad_(True)
+    if cfg.get("gradient_checkpointing"):
+        model.gradient_checkpointing_enable()
     return model
 
 def loader(features, tokenizer, batch, shuffle=False, seed=7):
@@ -29,16 +32,22 @@ def fit(model, features, tokenizer, cfg, lr, epochs, device, callback=None):
     for name,p in model.named_parameters():
         (no_decay if name.endswith('bias') or 'LayerNorm.weight' in name else decay).append(p)
     opt=torch.optim.AdamW([{'params':decay,'weight_decay':cfg['weight_decay']},{'params':no_decay,'weight_decay':0}],lr=lr)
+    amp = device == "cuda" and cfg.get("precision") == "fp16"
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
     sched=get_linear_schedule_with_warmup(opt,int(steps*cfg['warmup_ratio']),steps)
     for epoch in range(1,epochs+1):
         model.train(); opt.zero_grad(); total=0.; count=0; group=0; start=time.perf_counter()
         for i,data in enumerate(batches,1):
             data={k:v.to(device) for k,v in data.items()}; n=len(data['labels'])
-            loss=model(**data).loss
+            with torch.autocast(device_type=device, dtype=torch.float16, enabled=amp):
+                loss=model(**data).loss
             if not torch.isfinite(loss): raise RuntimeError('Nonfinite loss')
-            (loss*n).backward(); group+=n; count+=n; total+=loss.item()*n
+            scaler.scale(loss*n).backward(); group+=n; count+=n; total+=loss.item()*n
             if i%accum==0 or i==len(batches):
+                scaler.unscale_(opt)
                 for p in model.parameters():
                     if p.grad is not None: p.grad.div_(group)
-                torch.nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step(); sched.step(); opt.zero_grad(); group=0
+                torch.nn.utils.clip_grad_norm_(model.parameters(),1.0); old_scale=scaler.get_scale(); scaler.step(opt); scaler.update()
+                if scaler.get_scale() >= old_scale: sched.step()
+                opt.zero_grad(); group=0
         if callback: callback(epoch,total/count,time.perf_counter()-start)

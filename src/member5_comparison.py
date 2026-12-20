@@ -6,12 +6,53 @@ from src.evaluation import evaluate
 from src.phase2_arabert import KEY, select_setting
 ROOT=Path(__file__).resolve().parents[1]; BASE=ROOT/'results/phase2'
 
+
 def align(gold, path):
-    p=pd.read_csv(path,dtype={k:str for k in KEY}); g=gold[KEY].astype(str)
-    if p.duplicated(KEY).any() or not p.prediction.isin([0,1]).all(): raise ValueError(f'Invalid predictions: {path}')
-    joined=g.merge(p[KEY+['prediction']],on=KEY,how='outer',validate='one_to_one',indicator=True)
-    if not joined._merge.eq('both').all(): raise ValueError(f'ID mismatch: {path}')
-    return joined.prediction.astype(int).to_numpy()
+    p = pd.read_csv(
+        path,
+        dtype={k: str for k in KEY}
+    )
+
+    g = gold[KEY].astype(str).copy()
+
+    # Validate gold identifiers.
+    if g.duplicated(KEY).any():
+        raise ValueError("Duplicate gold identifiers")
+
+    # Validate prediction identifiers and labels.
+    if p.duplicated(KEY).any():
+        raise ValueError(f"Duplicate predictions: {path}")
+
+    if not p.prediction.isin([0, 1]).all():
+        raise ValueError(f"Invalid predictions: {path}")
+
+    # Preserve the original gold row positions.
+    g["_row_order"] = range(len(g))
+
+    # Verify that both files contain exactly the same IDs.
+    joined = g.merge(
+        p[KEY + ["prediction"]],
+        on=KEY,
+        how="outer",
+        validate="one_to_one",
+        indicator=True
+    )
+
+    if not joined["_merge"].eq("both").all():
+        raise ValueError(f"ID mismatch: {path}")
+
+    # Restore the original gold dataset order.
+    joined = joined.sort_values(
+        "_row_order"
+    ).reset_index(drop=True)
+
+    # Explicitly verify alignment before returning predictions.
+    expected = g[KEY].reset_index(drop=True)
+
+    if not joined[KEY].equals(expected):
+        raise RuntimeError(f"Prediction alignment failed: {path}")
+
+    return joined["prediction"].astype(int).to_numpy()
 
 def run():
     import matplotlib.pyplot as plt
