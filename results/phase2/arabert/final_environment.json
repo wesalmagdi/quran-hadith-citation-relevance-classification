@@ -1,0 +1,17 @@
+{
+  "device": "cuda",
+  "gpu": "NVIDIA RTX A3000 Laptop GPU",
+  "python": "3.12.13",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "arabert": "1.0.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1"
+  },
+  "revision": "016fb9d6768f522a59c6e0d2d5d5d43a4e1bff60",
+  "encode_seconds": 14.802895999979228,
+  "precision": "fp16",
+  "determinism": "warn_only"
+}

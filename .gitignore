@@ -43,3 +43,5 @@ Thumbs.db
 /results/phase2/data_quality/*_duplicates.csv
 /results/phase2/data_quality/*_conflicts.csv
 /results/phase2/data_quality/question_distribution.csv
+
+*.zip

@@ -1,0 +1,18 @@
+{
+  "experiment": "E9",
+  "model": "aubmindlab/bert-base-arabertv02",
+  "seed": 7,
+  "max_tokens": 512,
+  "learning_rates": [
+    2e-05,
+    3e-05
+  ],
+  "epochs": 3,
+  "batch_size": 2,
+  "accumulation": 8,
+  "eval_batch_size": 2,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "precision": "fp16",
+  "gradient_checkpointing": true
+}

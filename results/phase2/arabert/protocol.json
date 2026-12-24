@@ -1,0 +1,63 @@
+{
+  "base": {
+    "experiment": "E9",
+    "model": "aubmindlab/bert-base-arabertv02",
+    "seed": 7,
+    "max_tokens": 512,
+    "learning_rates": [
+      2e-05,
+      3e-05
+    ],
+    "epochs": 3,
+    "batch_size": 2,
+    "accumulation": 8,
+    "eval_batch_size": 2,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "precision": "fp16",
+    "gradient_checkpointing": true
+  },
+  "candidates": [
+    [
+      "E9",
+      2e-05,
+      {}
+    ],
+    [
+      "E9",
+      3e-05,
+      {}
+    ],
+    [
+      "E9-R1",
+      3e-05,
+      {
+        "hidden_dropout_prob": 0.2,
+        "classifier_dropout": 0.2
+      }
+    ],
+    [
+      "E9-R2",
+      3e-05,
+      {
+        "weight_decay": 0.1
+      }
+    ],
+    [
+      "E9-R3",
+      1e-05,
+      {}
+    ],
+    [
+      "E9-R4",
+      3e-05,
+      {
+        "hidden_dropout_prob": 0.2,
+        "classifier_dropout": 0.2,
+        "weight_decay": 0.1
+      }
+    ]
+  ],
+  "revision": "016fb9d6768f522a59c6e0d2d5d5d43a4e1bff60",
+  "data_sha256": "e8474ac658be45ef55cf3c2ab6671672634342709e7043aed54b386b20d35cd2"
+}

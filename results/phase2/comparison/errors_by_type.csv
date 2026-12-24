@@ -1,0 +1,13 @@
+experiment,span_type,rows,FP,FN
+B0,Ayah,158,82,0
+B0,matn,124,49,0
+E1,Ayah,158,49,29
+E1,matn,124,30,25
+E7,Ayah,158,30,21
+E7,matn,124,23,27
+E7_fixed_semantic_control,Ayah,158,32,22
+E7_fixed_semantic_control,matn,124,22,26
+E8,Ayah,158,29,36
+E8,matn,124,22,22
+E9,Ayah,158,30,19
+E9,matn,124,22,23
