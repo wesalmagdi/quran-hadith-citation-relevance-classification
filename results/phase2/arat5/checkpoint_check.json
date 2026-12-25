@@ -1,0 +1,9 @@
+{
+  "rows": 282,
+  "different_predictions": 0,
+  "largest_score_difference": 0.0,
+  "passed": true,
+  "device": "cuda",
+  "torch": "2.11.0+cu130",
+  "transformers": "4.57.6"
+}

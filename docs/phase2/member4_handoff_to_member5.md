@@ -48,7 +48,7 @@ Files in `results/phase2/arat5/`: `development_metrics.csv`, `development_predic
 
 Not in Git. The model and tokenizer (7 files, about 1.5 GB) are in the Output of Member 4's saved Kaggle notebook version, under `repo/artifacts/phase2/arat5/final`. Ask Member 4 for access to the notebook.
 
-To use it, load that folder with `AutoModelForSeq2SeqLM` and `AutoTokenizer`, then call `predict` from `src/phase2_arat5_model.py` on the dev inputs (sections 4 and 8 of the notebook show how they are built). The saved predictions are in `development_predictions_ids.csv`; use those for tables and error analysis. To check the checkpoint, run `notebooks/phase2_arat5_checkpoint_check.ipynb`; it compares the reloaded model's 282 predictions with the saved file. **This check has not been run yet.**
+To use it, load that folder with `AutoModelForSeq2SeqLM` and `AutoTokenizer`, then call `predict` from `src/phase2_arat5_model.py` on the dev inputs (sections 4 and 8 of the notebook show how they are built). The saved predictions are in `development_predictions_ids.csv`; use those for tables and error analysis. **Checkpoint check: passed** (Kaggle GPU, `notebooks/phase2_arat5_checkpoint_check.ipynb`). The reloaded model gave the same 282 development predictions as the saved file, with no score difference. Result: `results/phase2/arat5/checkpoint_check.json`.
 
 ## Notes for Member 5
 
