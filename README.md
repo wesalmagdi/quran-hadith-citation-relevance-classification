@@ -4,6 +4,25 @@ Course project (Phase 1) on **IslamicEval 2026, Subtask 4**: given an Arabic que
 
 We compare five classical models (Logistic Regression, Multinomial Naive Bayes, small MLP, Linear SVM, Random Forest) on three feature versions (A/B/C). See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the full plan.
 
+## Phase 2 — Member 1
+
+- Shared question-disjoint splits, three frozen grouped folds, evaluation
+  protocol, majority baseline and reproduction of the original MLP.
+- Additional **semantic Logistic Regression** study using the frozen E5
+  representations D/E/F and matched P0/C and P1/C lexical controls.
+  All five conditions use the Phase 1 selected Logistic Regression settings
+  on the common internal validation split and three grouped folds (20 runs).
+- Semantic context (P1/F) achieved 69.82% common validation macro-F1 and
+  71.42% mean grouped CV macro-F1. The original P0/C baseline remained
+  strongest at 72.72% and 72.30%, respectively. The extension uses internal
+  partitions only.
+
+See [Member 1 methods and error analysis](docs/phase2/member1_semantic_lr.md),
+[the notebook](notebooks/phase2_semantic_lr.ipynb), and
+[the grouped CV results](results/phase2/member1_semantic_lr/grouped_cv_summary.csv).
+With Member 2's P1 feature artifacts available, run
+`python -m src.member1_semantic_lr` from the repository root.
+
 ## Current Phase 2 — Member 3
 
 The current scope is the [final MLP + semantic representations plan](NLP_Phase_2_Final_MLP_Plan.md).
