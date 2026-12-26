@@ -55,6 +55,22 @@ E1 P0/C; E2 P1/C; E3 P1/D; E4 P1/E; E5 P1/F; E6 P0/F; E7 optimized P0/F; E8 AraT
 | E7 | train | 99.93% | 0.08% | 99.96% | 0.04% |
 | E7 | validation | 66.82% | 2.17% | 84.74% | 0.99% |
 
+## Member 1 extension ? semantic Logistic Regression
+
+The extension holds the Phase 1 selected LR settings fixed (C=1, balanced class weights, seed 7, maximum 1,000 iterations). It compares two lexical controls and three frozen E5 representations on the common 3,996/961 split and the three committed grouped folds. All 20 runs were reproduced. The encoder weights, training and validation row IDs, feature shapes, hashes, and official scorer outputs were verified.
+
+| Representation | Common macro-F1 | Common official F1 | CV macro-F1 mean ? SD | CV official F1 mean |
+|---|---:|---:|---:|---:|
+| P0/C original lexical | 72.72% | 85.28% | 72.30 ? 3.08% | 85.24% |
+| P1/C semantic-friendly lexical | 67.16% | 82.74% | 71.14 ? 3.61% | 84.47% |
+| P1/D question and citation | 53.40% | 58.73% | 54.88 ? 1.13% | 61.91% |
+| P1/E adds pair interactions | 56.76% | 63.98% | 56.44 ? 1.21% | 65.21% |
+| P1/F adds answer context | 69.82% | 81.85% | 71.42 ? 1.48% | 83.51% |
+
+Adding context to semantic LR increased mean CV macro-F1 by 14.97 percentage points (E?F). The semantic F pipeline slightly exceeded P1/C in mean CV macro-F1 (0.28 pp), while P0/C had the highest common and CV macro-F1. The mean CV training?validation macro-F1 gap decreased from 20.52 pp in P0/C to 7.64 pp in F, alongside a lower training score. On common validation, F recovered more non-relevant citations (65.77% recall vs 62.42%) but fewer relevant citations (83.62% vs 88.18%). These descriptive results show the usefulness of context and a trade-off between the two classes. The extension used internal partitions only; it has no development result for ranking with E7?E9.
+
+Sources: [Member 1 report](member1_semantic_lr.md), [common validation](../../results/phase2/member1_semantic_lr/common_validation.csv), [grouped CV](../../results/phase2/member1_semantic_lr/grouped_cv_summary.csv), [extraction receipt](../../results/phase2/member1_semantic_lr/extraction_receipt.json).
+
 ## Development per-class scores and confusion matrices
 | model | precision_0 | recall_0 | f1-score_0 | precision_1 | recall_1 | f1-score_1 | confusion_matrix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -78,7 +94,46 @@ E1 P0/C; E2 P1/C; E3 P1/D; E4 P1/E; E5 P1/F; E6 P0/F; E7 optimized P0/F; E8 AraT
 Ayah 158 rows, matn 124. E9 achieves 68.99% Ayah accuracy and 63.71% matn accuracy; E8 matn accuracy 64.52%. E9 has 94 total errors. Qualitative themes and 27 unique examples are in [qualitative analysis](qualitative_error_analysis.md).
 
 ## Compute and limitations
-E9: 135,194,882 trainable parameters, RTX A3000 Laptop GPU, FP16 training, fit 1,182.47 s, inference 3.70 s. E8: 367,508,736 parameters, Kaggle T4, FP32, fit 1,459.09 s, inference 11.01 s. Different hardware, tokenizers, pretraining and training protocols preclude controlled architecture or speed claims. E9 validation-to-development decrease 8.60 pp; E7 4.30 pp; E8 12.85 pp. Class prevalence shifts from 84.50% relevant in validation to 53.55% in development. Differences are descriptive, not statistically significant claims. Single-seed transformer results and previously examined development limit generalization. E8 checkpoint reload remains unverified according to Member 4 handoff; E9 reload verified on validation. No independent blind test. See [E9 methods](member5_arabert_methods.md), [E8 handoff](member4_handoff_to_member5.md), [E7 methods](member3_methods.md) and repository research literature entries.
+E9: 135,194,882 trainable parameters, RTX A3000 Laptop GPU, FP16 training, fit 1,182.47 s, inference 3.70 s. E8: 367,508,736 parameters, Kaggle T4, FP32, fit 1,459.09 s, inference 11.01 s. Different hardware, tokenizers, pretraining and training protocols preclude controlled architecture or speed claims. E9 validation-to-development decrease 8.60 pp; E7 4.30 pp; E8 12.85 pp. Class prevalence shifts from 84.50% relevant in validation to 53.55% in development. Differences are descriptive, not statistically significant claims. Single-seed transformer results and previously examined development limit generalization. E8 checkpoint reload was verified on all 282 development rows (zero prediction differences and zero maximum score difference); E9 reload verified on validation. No independent blind test. See [E9 methods](member5_arabert_methods.md), [E8 handoff](member4_handoff_to_member5.md), [E7 methods](member3_methods.md) and repository research literature entries.
 
 ## Reproducibility and alignment audit
 The original comparison used an outer merge on string IDs and returned predictions in merge order, causing 14 E9 mismatches despite identical aggregate scores. The corrected function restores gold row order. Local regression tests 5/5; full suite 347/347; all six exports verified against paired predictions (1,692 assignments, zero missing or mismatched). Corrected subgroup counts above are from the user's local rerun. No models retrained. Sources: `results/comparison/final_development.csv`, `results/phase2/member3_reference/`, `results/phase2/arat5/`, `results/phase2/arabert/`, corrected `results/phase2/comparison/`. Historical and primary scores are consolidated in `phase1_phase2_comparison.csv`; retain the original files and separate CV table.
+
+
+## Comparison with published research
+
+### Direct IslamicEval 2026 Subtask 4 studies
+
+The shared-task overview reports 765 official test citations (432 Ayah, 333 matn) and a majority baseline of 71.24% official F1. Our course setup removes overlapping training questions and reports results on 282 previously examined development citations, with a 61.77% official majority baseline. The official test scores below provide context for the research literature; the different partitions, training protocols and resource budgets prevent a direct leaderboard comparison. [Shared-task overview, Alharbi et al. (2026), Tables 1 and 3](https://aclanthology.org/2026.arabicnlp-sharedtasks.125/).
+
+| Published system | Approach | Official test F1 |
+|---|---|---:|
+| HIAST, Sonbol (2026) | Hybrid BM25/E5 retrieval over authenticated sources, enriched citation context and fine-tuned AraBERTv02 | 77.21% |
+| AhmedNLP, Almatrafi (2026) | ALLaM-7B with LoRA, within-response pairwise ranking and calibrated first-token scores | 76.79% |
+| HaDe, Alowaidi et al. (2026) | ALLaM-7B prompting; also studied triplet-loss sentence encoders | 74.84% |
+| Qahera, Ajlan and Mohamed (2026) | Corpus grounding and Gemma-3-4B relevance judgments from two prompt formulations | 67.26% |
+| Official majority | Predict all citations relevant | 71.24% |
+
+Sources: [HIAST](https://aclanthology.org/2026.arabicnlp-sharedtasks.127/), [AhmedNLP](https://aclanthology.org/2026.arabicnlp-sharedtasks.128/), [HaDe](https://aclanthology.org/2026.arabicnlp-sharedtasks.130/), [Qahera](https://aclanthology.org/2026.arabicnlp-sharedtasks.134/), [official overview](https://aclanthology.org/2026.arabicnlp-sharedtasks.125/). Qahera's system paper rounds the official test F1 to 0.673; the overview reports 67.26%. HaDe's reported development prompting score (0.774) belongs to a separate development experiment.
+
+HIAST is especially relevant because it combines two components examined in our project, E5 and AraBERT, with external evidence retrieval. AhmedNLP emphasizes relative relevance within the same generated answer. HaDe compares prompted judgment with learned embeddings. Qahera shows that a compact LLM can still be sensitive to prompt and decision design. Our controlled context ablations and comparison of frozen features with fine-tuned Transformers investigate smaller supervised systems under the course protocol.
+
+### Foundational papers and their connection to our methods
+
+| Paper | Published contribution and results | Connection to our project |
+|---|---|---|
+| Mohammad, Alwada'n and Al-Momani (2016), Arabic text categorization | Arabic document classification with SVM, NB and MLP; the authors report SVM as strongest | Motivates classical classifier comparisons. The document-topic task differs from citation relevance. |
+| Torki, Hasanain and Elsayed (2017), QU-BIGIR | Linear SVM using lexical and word2vec similarity for Arabic answer ranking; best MAP run reports 59.48 MAP and 62.19 F1 on its official test | Motivates question?citation pair and similarity features. This is a different ranking dataset. |
+| Antoun, Baly and Hajj (2020), AraBERT | Arabic-specific contextual encoder pretrained for language understanding | Foundation for E9's fine-tuned sequence classifier. |
+| Nagoudi, Elmadany and Abdul-Mageed (2022), AraT5; Elmadany et al. (2023), Octopus | Arabic text-to-text transfer and multitask generation | Foundation for E8's encoder?decoder likelihood-based binary prediction. |
+| Wang et al. (2024), Multilingual E5 | Contrastive pretraining on multilingual text pairs followed by supervised tuning | Foundation for the frozen 768-dimensional E5 field vectors used by Member 3's MLP and Member 1's LR extension. |
+
+Sources: [Mohammad et al.](https://doi.org/10.7603/s40601-016-0016-9), [QU-BIGIR](https://aclanthology.org/S17-2059/), [AraBERT](https://aclanthology.org/2020.osact-1.2/), [AraT5](https://aclanthology.org/2022.acl-long.47/), [Octopus](https://aclanthology.org/2023.arabicnlp-1.20/), [Multilingual E5](https://arxiv.org/abs/2402.05672).
+
+### Overall findings
+
+- AraBERT E9 has the highest ordinary macro-F1 (66.29%) and official F1 (66.16%) among the primary development models in the course study.
+- The optimized MLP E7 improved on reproduced E1 development macro-F1 by 12.30 percentage points. Its gain over the fixed semantic control is only 0.38 points.
+- Context helps both MLP and LR semantic pipelines, but lexical LR P0/C remains the strongest internally evaluated LR representation. Semantic and lexical pipelines differ in feature structure and capacity.
+- Fine-tuning gives the contextual encoder a task-specific learning signal. External studies additionally use retrieval, response-level ranking or prompted judgments; those approaches are research context for future work.
+- Performance is affected by class imbalance, a distribution shift between internal validation and development, a small development sample, and the absence of an independent blind test. Report the two F1 metrics together and treat comparisons as descriptive.
