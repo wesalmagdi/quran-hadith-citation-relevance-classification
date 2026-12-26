@@ -1,0 +1,6 @@
+-r ../requirements.txt
+flask>=3.0
+# For the E5 models (semantic LR and E7)
+sentence-transformers>=5.0
+# For the AraBERT checkpoint
+arabert==1.0.1
