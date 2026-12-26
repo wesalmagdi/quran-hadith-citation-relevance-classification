@@ -94,6 +94,9 @@ class Predictor:
             local = ROOT / "artifacts/phase2/huggingface"
             if local.exists() and "HF_HOME" not in os.environ:
                 os.environ["HF_HOME"] = str(local)
+                if any(local.glob("hub/models--intfloat--multilingual-e5-base/snapshots/*/model.safetensors")):
+                    # No network checks, so a slow connection cannot stall the demo.
+                    os.environ.setdefault("HF_HUB_OFFLINE", "1")
             from src.semantic_encoder import E5Encoder
             config = json.loads((ROOT / "configs/phase2.json").read_text(encoding="utf-8"))
             return E5Encoder(config["semantic_encoder"]["revision"])
