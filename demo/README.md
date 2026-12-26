@@ -34,6 +34,8 @@ AraBERT and AraT5v2 are listed but disabled until their checkpoint folders are c
 | AraBERT | `artifacts/phase2/arabert/final` | Rana (Member 5) |
 | AraT5v2 | `artifacts/phase2/arat5/final` | Rama (Member 4) |
 
+The AraT5v2 files are public in the Output tab of [Rama's Kaggle notebook](https://www.kaggle.com/code/ramamohamed/arat5?scriptVersionId=384788684), under `repo/artifacts/phase2/arat5/final` (1.5 GB, too large for this repository).
+
 AraBERT also needs `pip install arabert==1.0.1`.
 
 ## What the models read
