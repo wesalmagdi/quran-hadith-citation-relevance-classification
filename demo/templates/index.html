@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citation Relevance Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Is this citation relevant?</h1>
+      <p>Write a question and a Quran verse or Hadith. The models decide whether the citation helps answer the question.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="form" novalidate>
+      <section class="card" aria-labelledby="text-title">
+        <div class="row">
+          <h2 id="text-title">1. Write the text</h2>
+          <span>
+            <button type="button" class="plain" id="example">Load a dataset example</button>
+            <button type="button" class="plain" id="clear">Clear</button>
+          </span>
+        </div>
+        <label for="question">Question</label>
+        <textarea id="question" dir="rtl" lang="ar" rows="2" maxlength="2000" placeholder="اكتب السؤال هنا"></textarea>
+
+        <fieldset class="types">
+          <legend>Citation type</legend>
+          <label><input type="radio" name="type" value="Ayah" checked> Quran verse</label>
+          <label><input type="radio" name="type" value="matn"> Hadith</label>
+        </fieldset>
+
+        <label for="citation">Citation</label>
+        <textarea id="citation" dir="rtl" lang="ar" rows="3" maxlength="6000" placeholder="اكتب الآية أو الحديث هنا"></textarea>
+
+        <label for="answer">Full answer or surrounding text <small>(optional)</small></label>
+        <textarea id="answer" dir="rtl" lang="ar" rows="5" maxlength="20000" aria-describedby="answer-help" placeholder="الصق الإجابة التي تحتوي على الاستشهاد"></textarea>
+        <p class="help" id="answer-help">If the citation appears in this text, the models read the 300 characters before and after it, as in training.</p>
+      </section>
+
+      <section class="card" aria-labelledby="models-title">
+        <div class="row">
+          <h2 id="models-title">2. Choose models</h2>
+          <span>
+            <button type="button" class="plain" id="all">Select all</button>
+            <button type="button" class="plain" id="none">Select none</button>
+          </span>
+        </div>
+        <div id="models"><p class="help">Loading models…</p></div>
+        <p class="help">Val and Dev are the macro-F1 scores recorded in the project, on validation and development data.</p>
+      </section>
+
+      <button type="submit" id="submit">Check relevance</button>
+    </form>
+
+    <p id="message" role="alert" hidden></p>
+    <section id="output" class="card" aria-live="polite" hidden>
+      <h2>Results</h2>
+      <p id="summary"></p>
+      <p id="context" class="help"></p>
+      <p id="truth" class="truth" hidden></p>
+      <ul id="results"></ul>
+      <p class="help">The score is the model's own output and is not a calibrated probability. Do not compare scores between models.</p>
+    </section>
+
+    <footer>
+      <p>University NLP project, IslamicEval 2026 Subtask 4. These are research models that often make mistakes. They do not check whether a Hadith is authentic, and their output is not religious guidance.</p>
+    </footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
