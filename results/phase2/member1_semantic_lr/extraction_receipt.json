@@ -1,0 +1,197 @@
+{
+  "model": "intfloat/multilingual-e5-base",
+  "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "checkpoint_sha256": "a18a44fad1d0b46ded15928144138cff1135d5cc8233bdd90be5f18822de09a7",
+  "checkpoint_bytes": 1112201288,
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "python": "3.13.13",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.57.6",
+  "sentence_transformers": "5.7.0",
+  "batch_size": 8,
+  "regenerated_locally": true,
+  "partitions": {
+    "train": {
+      "split": "train",
+      "variant": "P1",
+      "rows": 3996,
+      "row_identifiers": [
+        "question_id",
+        "Response_ID",
+        "Annotation_ID"
+      ],
+      "raw_columns_preserved": true,
+      "duplicate_keys": 0,
+      "embedding_fields": {
+        "question": {
+          "rows": 3996,
+          "unique_nonempty_texts": 309,
+          "empty_rows": 0,
+          "truncated_rows": 0,
+          "max_tokens_before_truncation": 174,
+          "model": "intfloat/multilingual-e5-base",
+          "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+          "prefix": "query: ",
+          "max_length": 512,
+          "device": "cuda",
+          "cache_key": "4aa3e3aae9e86242f8a4ad33732cc18bbb8db589f4ecc3e937a060bf24fd8d89",
+          "variant": "P1",
+          "field": "question",
+          "cache_hit": false
+        },
+        "citation": {
+          "rows": 3996,
+          "unique_nonempty_texts": 2937,
+          "empty_rows": 0,
+          "truncated_rows": 31,
+          "max_tokens_before_truncation": 2113,
+          "model": "intfloat/multilingual-e5-base",
+          "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+          "prefix": "query: ",
+          "max_length": 512,
+          "device": "cuda",
+          "cache_key": "0aedcefe0fc27e8b765dda2331f5eaa3e5f0e2d5695373f85588e29a1736fdb3",
+          "variant": "P1",
+          "field": "citation",
+          "cache_hit": false
+        },
+        "context": {
+          "rows": 3996,
+          "unique_nonempty_texts": 3996,
+          "empty_rows": 0,
+          "truncated_rows": 0,
+          "max_tokens_before_truncation": 447,
+          "model": "intfloat/multilingual-e5-base",
+          "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+          "prefix": "query: ",
+          "max_length": 512,
+          "device": "cuda",
+          "cache_key": "4601e8fd11a53e5a3b4f1c33e97f0f47ef956a5378ba6f0e63aa7476279564ac",
+          "variant": "P1",
+          "field": "context",
+          "cache_hit": false
+        }
+      },
+      "feature_sets": {
+        "D": {
+          "shape": [
+            3996,
+            1536
+          ],
+          "dtype": "float32",
+          "finite": true,
+          "size_bytes": 24551424
+        },
+        "E": {
+          "shape": [
+            3996,
+            3073
+          ],
+          "dtype": "float32",
+          "finite": true,
+          "size_bytes": 49118832
+        },
+        "F": {
+          "shape": [
+            3996,
+            3843
+          ],
+          "dtype": "float32",
+          "finite": true,
+          "size_bytes": 61426512
+        }
+      }
+    },
+    "val": {
+      "split": "val",
+      "variant": "P1",
+      "rows": 961,
+      "row_identifiers": [
+        "question_id",
+        "Response_ID",
+        "Annotation_ID"
+      ],
+      "raw_columns_preserved": true,
+      "duplicate_keys": 0,
+      "embedding_fields": {
+        "question": {
+          "rows": 961,
+          "unique_nonempty_texts": 78,
+          "empty_rows": 0,
+          "truncated_rows": 0,
+          "max_tokens_before_truncation": 407,
+          "model": "intfloat/multilingual-e5-base",
+          "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+          "prefix": "query: ",
+          "max_length": 512,
+          "device": "cuda",
+          "cache_key": "d15d6233a315b61b2d76117330b91191f0db4a8a8260628006cb5300774c029d",
+          "variant": "P1",
+          "field": "question",
+          "cache_hit": false
+        },
+        "citation": {
+          "rows": 961,
+          "unique_nonempty_texts": 839,
+          "empty_rows": 0,
+          "truncated_rows": 15,
+          "max_tokens_before_truncation": 1228,
+          "model": "intfloat/multilingual-e5-base",
+          "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+          "prefix": "query: ",
+          "max_length": 512,
+          "device": "cuda",
+          "cache_key": "9cf50f8e665a1b05c1011eec53f72a2bb30a5f8f86389cb5f2d4111e1bb78012",
+          "variant": "P1",
+          "field": "citation",
+          "cache_hit": false
+        },
+        "context": {
+          "rows": 961,
+          "unique_nonempty_texts": 961,
+          "empty_rows": 0,
+          "truncated_rows": 0,
+          "max_tokens_before_truncation": 422,
+          "model": "intfloat/multilingual-e5-base",
+          "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+          "prefix": "query: ",
+          "max_length": 512,
+          "device": "cuda",
+          "cache_key": "433d76c6e98cebb475e560c46ba06f736d8d512829803cfe1f27002b558a28ef",
+          "variant": "P1",
+          "field": "context",
+          "cache_hit": false
+        }
+      },
+      "feature_sets": {
+        "D": {
+          "shape": [
+            961,
+            1536
+          ],
+          "dtype": "float32",
+          "finite": true,
+          "size_bytes": 5904384
+        },
+        "E": {
+          "shape": [
+            961,
+            3073
+          ],
+          "dtype": "float32",
+          "finite": true,
+          "size_bytes": 11812612
+        },
+        "F": {
+          "shape": [
+            961,
+            3843
+          ],
+          "dtype": "float32",
+          "finite": true,
+          "size_bytes": 14772492
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "model": "LogisticRegression",
+  "settings": {
+    "C": 1.0,
+    "class_weight": "balanced",
+    "max_iter": 1000,
+    "random_state": 7
+  },
+  "experiments": [
+    [
+      "P0",
+      "C"
+    ],
+    [
+      "P1",
+      "C"
+    ],
+    [
+      "P1",
+      "D"
+    ],
+    [
+      "P1",
+      "E"
+    ],
+    [
+      "P1",
+      "F"
+    ]
+  ],
+  "folds": "results/mlp_baseline/grouped_folds.csv",
+  "encoder": {
+    "model": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "embedding_dim": 768,
+    "max_length": 512,
+    "prefix": "query: ",
+    "pooling": "mean",
+    "normalize_embeddings": true,
+    "frozen": true,
+    "batch_size": 8,
+    "dtype": "float32"
+  },
+  "feature_sha256": {
+    "P1/train/D.npy": "dde6ebc7b9c95f0a3df4af202e2992873f3ee6f532236c438fcdf1c6ff54f9ca",
+    "P1/val/D.npy": "809ebbd70bb814d2f91b89de737b6d6a822869884ef4b6811abc5a559019df7e",
+    "P1/train/E.npy": "1652599303ebc3e986f46b03192ca068db787f6b42d9fad3a897e586738d77b9",
+    "P1/val/E.npy": "836cef14470f0e3d32ed1889bb8396870f6bd5613c112c62e21597b14424c72e",
+    "P1/train/F.npy": "1de6ef074d8fdf27d6186d02dfd3e815428d3396e4db1510bbf029a68319d305",
+    "P1/val/F.npy": "2f5ba7c40754cc50ec4c1344862dfcef1b811f96ce33ddd1cc472c738953e6ee"
+  },
+  "python": "3.13.13",
+  "sklearn": "1.5.2",
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "scipy": "1.18.1",
+  "development_evaluation": false
+}
